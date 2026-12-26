@@ -11,7 +11,19 @@ namespace ToDoRun
     {
         [Header("Физика (клетки, секунды)")]
         public float gravity = 30f;
-        public float jumpK = 1.7f;
+        [Tooltip("Скорость бега: старт и максимум")]
+        public float speedMin = 6.75f;
+        public float speedMax = 10.95f;
+        [Tooltip("Начальная вертикальная скорость прыжка на минимальной и максимальной скорости бега")]
+        public float jumpVyMin = 11.5f;
+        public float jumpVyMax = 15.5f;
+        [Tooltip("Второй тап в пределах этого времени после отрыва — «быстрый двойной»: выше и дальше")]
+        public float quickTapTime = 0.17f;
+        public float quickJumpMul = 1.2f;
+        [Tooltip("Сила второго прыжка от точки, где персонаж летит")]
+        public float airJumpMul = 0.8f;
+        [Tooltip("Самый поздний второй тап, на который рассчитывает генератор: высота ног на спуске")]
+        public float lateTapHeight = 1.5f;
         [Tooltip("Во сколько раз гравитация на падении сильнее, чем на подъёме («тяжёлое» падение)")]
         public float fallGravityMul = 2.2f;
         public float playerWidth = 0.7f;
@@ -19,19 +31,24 @@ namespace ToDoRun
         public float blockHeight = 1f;
         [Tooltip("Окно отрыва для задачи «на пределе», с")]
         public float capWindowTime = 0.15f;
-        [Tooltip("Окно отрыва для задачи длины 1 на стартовой скорости, с")]
-        public float startWindowTime = 0.22f;
-        public int maxLength = 8;
+        [Tooltip("То же для эпика «на пределе»")]
+        public float epicWindowTime = 0.1f;
+        public int maxLength = 12;
+        [Tooltip("Максимальная длина выдвижной")]
+        public int retractMaxLength = 8;
 
         [Header("Дофамин")]
         public float gainMax = 0.15f;
         public float gainR0 = 0.4f;
+        [Tooltip("Доля дофамина за задачу, которая берётся одним тапом")]
+        public float gainSingleMul = 0.6f;
         public float failSpeedPenalty = 0.8f;
 
         [Header("Потолок")]
         public int ceilingLevels = 8;
-        [Tooltip("Запас окна над высотой прыжка на пределе уровня, клеток")]
-        public float windowMargin = 0.15f;
+        [Tooltip("Окно на верхнем уровне и шаг опускания, клеток")]
+        public float windowTop = 6.8f;
+        public float windowStep = 0.55f;
         public float ceilingAnimTime = 0.3f;
         public float deathDescendTime = 1.5f;
         public float deathHitFreeze = 0.25f;
@@ -81,14 +98,20 @@ namespace ToDoRun
         public int atCapGuarantee = 4;
         public float spawnAheadScreens = 1.5f;
         public float firstObstacleDistance = 10f;
-        public int unlockHanging = 20;
+        [Tooltip("С какой задачи появляются эпики (нужен второй тап)")]
+        public int unlockEpic = 20;
+        public float epicChance = 0.45f;
+        [Tooltip("Доля задач «на пределе» растёт с atCapChance до этой к задаче lateAtCapTask")]
+        public float lateAtCapChance = 0.8f;
+        public int lateAtCapTask = 150;
+        public int unlockHanging = 30;
         public int unlockRetract = 50;
         public int unlockGrowing = 90;
         public int unlockCombos = 140;
         [Tooltip("tGap по ступеням сложности: 0-20, 20-50, 50-90, 90-140, 140+")]
         public float[] gapTimes = { 0.45f, 0.40f, 0.33f, 0.27f, 0.20f };
         public float weightNormal = 55f;
-        public float weightHanging = 15f;
+        public float weightHanging = 28f;
         public float weightRetract = 15f;
         public float weightGrowing = 15f;
         public float comboChance = 0.25f;

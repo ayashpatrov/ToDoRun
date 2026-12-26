@@ -89,6 +89,8 @@ Builds\Windows\EverlastingSprint.exe -batchmode -nographics -autoplay -botskill 
 |---|---|
 | `-autoplay` | бот играет сам |
 | `-botskill` | разброс момента прыжка в секундах |
+| `-botspam` | всегда жать второй тап: `quick`, `apex` или `late` |
+| `-set` | подменить числа баланса без пересборки: `-set airJumpMul=0.75,finishTime=420` |
 | `-botraise` | бот поднимает потолок, когда может |
 | `-wallet N` | стартовый кошелёк |
 | `-simspeed` | ускорение симуляции |

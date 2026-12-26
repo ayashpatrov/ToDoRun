@@ -47,6 +47,9 @@ namespace ToDoRun
             lastRetract = null;
         }
 
+        /// <summary>Доля задач на пределе: растёт по ходу забега, чтобы игра не кончалась на разгоне.</summary>
+        float AtCap => Mathf.Lerp(B.atCapChance, B.lateAtCapChance, (float)n / Mathf.Max(1, B.lateAtCapTask));
+
         float R() => (float)rng.NextDouble();
         int RI(int a, int b) => a >= b ? a : rng.Next(a, b + 1);
 
@@ -68,25 +71,35 @@ namespace ToDoRun
         void PlanNext()
         {
             float vp = sim.PlannedSpeed();
-            int cap = Mathf.Max(1, JumpMath.Lcap(vp));
+            int cap = JumpMath.CapSingle(vp);
             if (queue.Count == 0 && n >= B.unlockPeople && n - lastPerson >= B.peopleMinTasks && R() < B.peopleChance) PlacePerson(vp);
-            if (queue.Count == 0 && n >= B.unlockCombos && R() < B.comboChance) EnqueueCombo(cap);
-            PlanItem it = queue.Count > 0 ? queue.Dequeue() : RandomItem(cap);
+            if (queue.Count == 0 && n >= B.unlockCombos && R() < B.comboChance) EnqueueCombo(cap, JumpMath.CapDouble(vp));
+            PlanItem it = queue.Count > 0 ? queue.Dequeue() : RandomItem(cap, JumpMath.CapDouble(vp));
             Place(it, vp, cap);
             n++;
         }
 
-        int GroundLen(int cap)
+        /// <summary>Длина обычной задачи. Когда эпики открыты, гарантия «на пределе» — это эпик.</summary>
+        int GroundLen(int cap, int capD)
         {
             sinceCap++;
             int L;
+            if (n >= B.unlockEpic)
+            {
+                if (sinceCap >= B.atCapGuarantee || R() < B.epicChance)
+                {
+                    sinceCap = 0;
+                    return R() < AtCap ? capD : RI(cap + 1, capD);
+                }
+                return R() < AtCap ? cap : Mathf.Max(1, RI(cap - 2, cap));
+            }
             if (sinceCap >= B.atCapGuarantee || R() < B.atCapChance) L = cap;
             else L = Mathf.Max(1, RI(cap - 2, cap - 1));
             if (L >= cap) sinceCap = 0;
             return L;
         }
 
-        PlanItem RandomItem(int cap)
+        PlanItem RandomItem(int cap, int capD)
         {
             float wN = B.weightNormal;
             float wH = n >= B.unlockHanging ? B.weightHanging : 0f;
@@ -102,17 +115,17 @@ namespace ToDoRun
             switch (it.type)
             {
                 case ObType.Normal:
-                    it.len = GroundLen(cap);
+                    it.len = GroundLen(cap, capD);
                     break;
                 case ObType.Hanging:
                     it.len = RI(B.hangMinLen, B.hangMaxLen);
                     break;
                 case ObType.Retract:
-                    it.len = RI(Mathf.Max(1, cap - 2), Mathf.Min(cap + B.retractOverCap, B.maxLength));
+                    it.len = RI(Mathf.Max(1, cap - 2), Mathf.Min(cap + B.retractOverCap, B.retractMaxLength));
                     if (it.len >= cap) sinceCap = 0;
                     break;
                 case ObType.Growing:
-                    it.lenMax = cap;
+                    it.lenMax = RI(cap, Mathf.Min(cap + 2, capD));   // иногда вырастает до эпика: спасает второй тап
                     it.len = 1;
                     sinceCap = 0;
                     break;
@@ -121,13 +134,13 @@ namespace ToDoRun
             return it;
         }
 
-        void EnqueueCombo(int cap)
+        void EnqueueCombo(int cap, int capD)
         {
             void Add(ObType t, int len, int lenMax = 0, bool anti = false)
             {
                 queue.Enqueue(new PlanItem { type = t, len = len, lenMax = Mathf.Max(len, lenMax), combo = true, antiphase = anti });
             }
-            switch (RI(0, 4))
+            switch (RI(0, 5))
             {
                 case 0: // рутина
                     Add(ObType.Normal, 1); Add(ObType.Normal, 1); Add(ObType.Normal, 1);
@@ -140,7 +153,10 @@ namespace ToDoRun
                     Add(ObType.Retract, l); Add(ObType.Retract, l, 0, true);
                     break;
                 case 3: // висящий, затем длинный
-                    Add(ObType.Hanging, 3); Add(ObType.Normal, cap);
+                    Add(ObType.Hanging, 3); Add(ObType.Normal, capD);
+                    break;
+                case 4: // эпик, а сразу за ним чужая задача: лишний раз не тапай
+                    Add(ObType.Normal, RI(cap + 1, capD)); Add(ObType.Hanging, 3);
                     break;
                 default: // растущий, затем выдвижной
                     Add(ObType.Growing, 1, cap); Add(ObType.Retract, Mathf.Max(1, cap - 1));
@@ -152,15 +168,16 @@ namespace ToDoRun
         float JumpSpot(float L, float tg, float vp, out float newMid, out float newMax)
         {
             float hw = B.playerWidth * 0.5f;
-            float D = JumpMath.D(vp);
-            float mid = JumpMath.MidOffset(vp);   // дуга несимметрична: середина окна над блоком не в D/2
-            JumpMath.Times(vp, B.blockHeight, out float t1, out float t2);
+            var arc = JumpMath.Plan(vp, L);
+            float mid = arc.Mid;                  // дуга несимметрична: середина окна над блоком не в D/2
             float a1 = prevMid + tg * vp - L * 0.5f + mid;     // tGap от приземления до середины окна
-            float a2 = prevMax - L - hw + vp * t2 + 0.05f;          // всё окно отрыва после самого позднего приземления
+            float a2 = prevMax - L - hw + vp * arc.clear1 + 0.05f;          // всё окно отрыва после самого позднего приземления
             float a3 = prevMax + hw + 0.15f;                         // не приземлиться на блок
             float a = Mathf.Max(Mathf.Max(a1, minNext), Mathf.Max(a2, a3));
-            newMid = a + L * 0.5f - mid + D;
-            newMax = a - hw - vp * t1 + D;
+            newMid = a + L * 0.5f - mid + arc.D;
+            newMax = a - hw - vp * arc.clear0 + arc.D;
+            if (arc.Double)   // под низким потолком эпик берут поздним вторым тапом — приземляются дальше
+                newMax = Mathf.Max(newMax, a + L * 0.5f - mid + JumpMath.Arc(vp, JumpMath.LateTap(vp)).D);
             return a;
         }
 
@@ -199,8 +216,9 @@ namespace ToDoRun
                 newMid = newMax = a + ob.len + hw + 0.05f;
             }
             ob.x = a;
-            ob.plannedGain = it.type == ObType.Hanging ? 0f : JumpMath.Gain(ob.lenMax, vp);
-            ob.atCap = it.type == ObType.Normal && ob.len >= cap;
+            ob.epic = it.type != ObType.Hanging && ob.lenMax > cap;
+            ob.plannedGain = it.type == ObType.Hanging ? 0f : JumpMath.Gain(ob.lenMax, vp, ob.epic);
+            ob.atCap = it.type == ObType.Normal && ob.len >= JumpMath.Cap(vp, ob.epic || n >= B.unlockEpic);
 
             if (it.type == ObType.Retract)
             {
@@ -222,8 +240,8 @@ namespace ToDoRun
                 lastRetract = ob;
             }
 
-            if (it.type == ObType.Normal && R() < (ob.atCap ? B.coinChanceAtCap : ob.len == cap - 1 ? B.coinChanceNearCap : 0f))
-                sim.AddCoin(a + ob.len * 0.5f, JumpMath.HeightOverMid(vp) + B.playerHeight * 0.5f);
+            if (it.type == ObType.Normal && R() < (ob.atCap ? B.coinChanceAtCap : ob.epic || ob.len == cap - 1 ? B.coinChanceNearCap : 0f))
+                sim.AddCoin(a + ob.len * 0.5f, JumpMath.Plan(vp, ob.len).HeightOverMid + B.playerHeight * 0.5f);
             if (it.type == ObType.Hanging && R() < B.coinChanceHanging)
                 sim.AddCoin(a + ob.len * 0.5f, 0.5f);
 

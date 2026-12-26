@@ -19,6 +19,8 @@ namespace ToDoRun
 
         public float px, py, vy, v;
         public bool grounded = true;
+        public float airT;            // секунд с отрыва
+        public bool airJumped;        // второй тап уже потрачен
         public int level;
         public float invuln, buffer, stumble;
         public int pendingDrops;      // провалы в воздухе: потолок опустится при приземлении
@@ -40,6 +42,7 @@ namespace ToDoRun
 
         public float viewLeft, viewRight;
 
+        public event Action<bool> OnAirJump;           // второй тап; bool: быстрый
         public event Action OnJump, OnLand, OnRaise, OnMaxDopamine, OnDeathFinished, OnFinish;
         public event Action<int> OnStreak;             // серия без провала кратна streakLength; int — премия
         public event Action<Obstacle, float> OnSuccess;
@@ -157,8 +160,21 @@ namespace ToDoRun
         {
             vy = JumpMath.Vy(v);
             grounded = false;
+            airT = 0;
+            airJumped = false;
             buffer = 0;
             OnJump?.Invoke();
+        }
+
+        /// <summary>Второй тап в полёте. У самого пола тап считается прыжком после приземления (буфер).</summary>
+        void AirJump()
+        {
+            if (vy < 0f && py < B.blockHeight) return;
+            bool quick = airT <= B.quickTapTime;
+            vy = JumpMath.SecondVy(v, airT, py);
+            airJumped = true;
+            buffer = 0;
+            OnAirJump?.Invoke(quick);
         }
 
         public void Step(float dt)
@@ -172,6 +188,8 @@ namespace ToDoRun
             if (stumble > 0) stumble -= dt;
 
             if (grounded && buffer > 0) Jump();
+            else if (!grounded && !airJumped && buffer > 0) AirJump();
+            if (!grounded) airT += dt;
 
             px += v * dt;
             if (!grounded)
@@ -314,7 +332,7 @@ namespace ToDoRun
             tasksDone++;
             score += o.len;
             maxTask = Mathf.Max(maxTask, o.len);
-            float gain = o.type == ObType.Hanging ? 0f : JumpMath.Gain(o.len, v);
+            float gain = o.type == ObType.Hanging ? 0f : JumpMath.Gain(o.len, v, o.epic);
             v = Mathf.Min(vMax, v + gain);
             peakV = Mathf.Max(peakV, v);
             OnSuccess?.Invoke(o, gain);
@@ -378,7 +396,7 @@ namespace ToDoRun
             foreach (var o in obstacles)
             {
                 if (o.state != ObState.Pending || o.x < front) continue;
-                int cap = Mathf.Max(1, JumpMath.Lcap(vp));
+                int cap = JumpMath.Cap(vp, o.epic);
                 int oldLen = o.len, oldMax = o.lenMax;
                 switch (o.type)
                 {
@@ -421,11 +439,11 @@ namespace ToDoRun
                     {
                         if (c.taken || c.x < cx0 || c.x > cx1 || c.y < 1.2f) continue;
                         c.x = o.x + o.lenMax * 0.5f;
-                        c.y = Mathf.Min(c.y, JumpMath.HeightOverMid(vp) + B.playerHeight * 0.5f);
+                        c.y = Mathf.Min(c.y, JumpMath.Plan(vp, o.lenMax).HeightOverMid + B.playerHeight * 0.5f);
                     }
                 }
                 o.atCap = o.type == ObType.Normal && o.len >= cap;
-                o.plannedGain = o.type == ObType.Hanging ? 0f : JumpMath.Gain(o.lenMax, vp);
+                o.plannedGain = o.type == ObType.Hanging ? 0f : JumpMath.Gain(o.lenMax, vp, o.epic);
                 vp = Mathf.Min(vMax, vp + o.plannedGain);
             }
             if (any) OnShrinkDone?.Invoke();

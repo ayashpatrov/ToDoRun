@@ -27,6 +27,7 @@ namespace ToDoRun
             { "task_shrink", 0.35f },
             { "pass_record", 1f },
             { "bonus", 1f },
+            { "epic", 0.15f },
             { "person_pass", 0.30f },
             { "hit_manager", 1f },
             { "hit_product", 1f },

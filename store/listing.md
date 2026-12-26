@@ -17,6 +17,7 @@
 
 Одна кнопка. Ёмкость спринта не ограничена. Твоя — ограничена.
 
+• Второй тап в воздухе. Иногда спасает. Чаще нет.
 • Очки в SP. Нет, в часы не переводим.
 • Чужие задачи: не трогай, не твоя зона ответственности.
 • Задачи, которые растут, пока ты тормозишь.
@@ -44,6 +45,7 @@ You run. Tasks keep coming. Close one: get dopamine, run faster, take on bigger 
 
 One button. Sprint capacity is unlimited. Yours is not.
 
+• A second tap in mid-air. Sometimes it saves you. Mostly it doesn't.
 • Score in SP. No, we don't convert them to hours.
 • Other people's tasks: don't touch, not your area of responsibility.
 • Tasks that grow while you stall.
@@ -71,6 +73,7 @@ This isn't very agile. But let's give it a try.
 
 ปุ่มเดียว สปรินต์รับงานได้ไม่จำกัด แต่คุณมีขีดจำกัด
 
+• แตะครั้งที่สองกลางอากาศ บางครั้งก็ช่วยได้ ส่วนใหญ่ไม่
 • คะแนนเป็น SP และไม่แปลงเป็นชั่วโมง
 • งานของคนอื่น อย่าแตะ ไม่ใช่หน้าที่เรา
 • งานที่โตขึ้นเรื่อยๆ ถ้าคุณช้า

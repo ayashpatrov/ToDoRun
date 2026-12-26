@@ -2,169 +2,151 @@ using UnityEngine;
 
 namespace ToDoRun
 {
+    /// <summary>
+    /// Дуга прыжка с пола на пол: одинарная (t2 &lt; 0) или со вторым тапом через t2 секунд после отрыва.
+    /// </summary>
+    public struct JumpArc
+    {
+        public float v, t2;
+        public float clear0, clear1;  // когда ноги поднимаются выше блока и опускаются ниже него
+        public float air, top;        // время в воздухе, высота вершины
+        public bool Double => t2 >= 0f;
+        public float D => v * air;
+        public float Mid => v * (clear0 + clear1) * 0.5f;   // от отрыва до середины участка над блоком
+        public float Clear => v * (clear1 - clear0);
+
+        public float HeightAt(float t)
+        {
+            float vy = JumpMath.Vy(v);
+            if (!Double || t <= t2) return JumpMath.Fly(0f, vy, t);
+            float y = JumpMath.Fly(0f, vy, t2);
+            return JumpMath.Fly(y, JumpMath.SecondVy(v, t2, y), t - t2);
+        }
+        public float HeightOverMid => HeightAt((clear0 + clear1) * 0.5f);
+    }
+
     /// <summary>Формулы прыжка, способности, окна потолка и дофамина (спека, раздел 5).</summary>
     public static class JumpMath
     {
         static GameBalance B => Balance.B;
 
-        public static float Vy(float v) => B.jumpK * v;
+        public static float V0 => B.speedMin;
+        public static float VMax => B.speedMax;
         public static float GUp => B.gravity;
         public static float GDown => B.gravity * Mathf.Max(1f, B.fallGravityMul);
 
         /// <summary>Гравитация для текущей вертикальной скорости: на падении — «тяжёлая».</summary>
         public static float Gravity(float vy) => vy > 0f ? GUp : GDown;
 
-        /// <summary>Время подъёма до вершины.</summary>
-        public static float TApex(float v) => Vy(v) / GUp;
+        /// <summary>Сила прыжка: линейно от скорости бега.</summary>
+        public static float Vy(float v) => B.jumpVyMin + (v - V0) * (B.jumpVyMax - B.jumpVyMin) / (VMax - V0);
 
-        /// <summary>Полное время в воздухе (прыжок с пола на пол).</summary>
-        public static float AirTime(float v) => TApex(v) + Mathf.Sqrt(2f * H(v) / GDown);
+        public static float H(float v) => Vy(v) * Vy(v) / (2f * GUp);
 
-        /// <summary>Дальность прыжка с пола на пол.</summary>
-        public static float D(float v) => v * AirTime(v);
-
-        /// <summary>Высота ног через t секунд после отрыва.</summary>
-        public static float HeightAt(float v, float t)
+        /// <summary>
+        /// Вертикальная скорость после второго тапа. Быстрый: общая вершина всегда одна и та же, выше обычной.
+        /// Поздний: прыжок послабее от той точки, где персонаж сейчас летит.
+        /// </summary>
+        public static float SecondVy(float v, float airT, float y)
         {
-            float ta = TApex(v);
-            if (t <= ta) return Vy(v) * t - 0.5f * GUp * t * t;
+            float vy = Vy(v);
+            if (airT > B.quickTapTime) return vy * B.airJumpMul;
+            float q = vy * B.quickJumpMul;
+            return Mathf.Sqrt(Mathf.Max(0f, q * q - 2f * GUp * y));
+        }
+
+        /// <summary>Высота через t секунд полёта с высоты y и скоростью вверх vy.</summary>
+        public static float Fly(float y, float vy, float t)
+        {
+            float ta = vy / GUp;
+            if (t <= ta) return y + vy * t - 0.5f * GUp * t * t;
             float d = t - ta;
-            return Mathf.Max(0f, H(v) - 0.5f * GDown * d * d);
+            return y + vy * ta * 0.5f - 0.5f * GDown * d * d;
         }
+
+        static float RiseTo(float y, float vy, float h) => (vy - Mathf.Sqrt(Mathf.Max(0f, vy * vy - 2f * GUp * (h - y)))) / GUp;
+        static float FallTo(float y, float vy, float h) => vy / GUp + Mathf.Sqrt(2f * Mathf.Max(0f, y + vy * vy / (2f * GUp) - h) / GDown);
+
+        public static JumpArc Single(float v) => Arc(v, -1f);
+
+        public static JumpArc Arc(float v, float t2)
+        {
+            float bh = B.blockHeight, vy = Vy(v);
+            var a = new JumpArc { v = v, t2 = t2, clear0 = RiseTo(0f, vy, bh) };
+            float y = 0f, vv = vy, t = 0f;
+            if (t2 >= 0f)
+            {
+                t = t2;
+                y = Fly(0f, vy, t2);
+                vv = SecondVy(v, t2, y);
+                if (t2 < a.clear0) a.clear0 = t2 + RiseTo(y, vv, bh);
+            }
+            a.clear1 = t + FallTo(y, vv, bh);
+            a.air = t + FallTo(y, vv, 0f);
+            a.top = Mathf.Max(H(v) * (t2 >= 0f && t2 < vy / GUp ? 0f : 1f), y + vv * vv / (2f * GUp));
+            return a;
+        }
+
+        /// <summary>Самый поздний разумный второй тап: на спуске, ноги ещё на lateTapHeight.</summary>
+        public static float LateTap(float v) => FallTo(0f, Vy(v), B.lateTapHeight);
+
+        /// <summary>Окно (с), остающееся на ошибку при прыжке через блок длины L.</summary>
+        public static float Slack(in JumpArc a, float L) => (a.Clear - B.playerWidth - L) / Mathf.Max(0.01f, a.v);
+
+        static int CapOf(in JumpArc a, float window) => Mathf.FloorToInt(a.Clear - B.playerWidth - window * a.v + 1e-3f);
+
+        /// <summary>Максимальная задача одним тапом.</summary>
+        public static int CapSingle(float v) => Mathf.Clamp(CapOf(Single(v), B.capWindowTime), 1, B.maxLength);
+
+        /// <summary>Максимальная задача двумя тапами («эпик»). Второй тап — между вершиной и самым поздним.</summary>
+        public static int CapDouble(float v)
+        {
+            float t = Mathf.Lerp(Vy(v) / GUp, LateTap(v), 0.5f);
+            return Mathf.Clamp(CapOf(Arc(v, t), B.epicWindowTime), CapSingle(v) + 1, B.maxLength);
+        }
+
+        public static int Cap(float v, bool epic) => epic ? CapDouble(v) : CapSingle(v);
 
         /// <summary>
-        /// Расстояние от точки отрыва до середины участка, где ноги выше блока.
-        /// Дуга несимметрична, поэтому это не D/2.
+        /// Удобный прыжок через блок длины L под окном window: одинарный, если хватает, иначе быстрый двойной,
+        /// иначе самый ранний второй тап, при котором остаётся запас.
         /// </summary>
-        public static float MidOffset(float v)
+        public static JumpArc Plan(float v, float L, float window = 99f)
         {
-            if (!Times(v, B.blockHeight, out float t1, out float t2)) return D(v) * 0.5f;
-            return v * (t1 + t2) * 0.5f;
-        }
-
-        /// <summary>Высота ног над серединой блока при идеальном прыжке (для монеток).</summary>
-        public static float HeightOverMid(float v)
-        {
-            if (!Times(v, B.blockHeight, out float t1, out float t2)) return H(v);
-            return HeightAt(v, (t1 + t2) * 0.5f);
-        }
-
-        public static float H(float v)
-        {
-            float vy = Vy(v);
-            return vy * vy / (2f * B.gravity);
-        }
-
-        /// <summary>Моменты, когда ноги поднимаются выше h и опускаются ниже h.</summary>
-        public static bool Times(float v, float h, out float t1, out float t2)
-        {
-            float vy = Vy(v);
-            float disc = vy * vy - 2f * GUp * h;
-            if (disc <= 0f)
+            var one = Single(v);
+            if (Slack(one, L) >= B.capWindowTime - 1e-3f) return one;
+            var quick = Arc(v, B.quickTapTime * 0.7f);
+            if (quick.top < window && Slack(quick, L) >= B.capWindowTime + 0.05f) return quick;
+            float from = B.quickTapTime + 0.05f, to = LateTap(v);
+            for (int i = 0; i <= 24; i++)
             {
-                t1 = t2 = vy / GUp;
-                return false;
+                var a = Arc(v, Mathf.Lerp(from, to, i / 24f));
+                if (a.top < window && Slack(a, L) >= B.capWindowTime + 0.05f) return a;
             }
-            t1 = (vy - Mathf.Sqrt(disc)) / GUp;
-            t2 = TApex(v) + Mathf.Sqrt(2f * (H(v) - h) / GDown);
-            return true;
+            return Arc(v, Mathf.Lerp(Vy(v) / GUp, to, 0.8f));
         }
 
-        /// <summary>Горизонтальная дистанция, на которой ноги выше блока.</summary>
-        public static float EffectiveDistance(float v)
-        {
-            if (!Times(v, B.blockHeight, out float t1, out float t2)) return 0f;
-            return v * (t2 - t1);
-        }
-
-        /// <summary>Максимальная длина блока, перепрыгиваемая с окном отрыва ≥ capWindowTime.</summary>
-        public static int Lcap(float v)
-        {
-            float x = EffectiveDistance(v) - B.playerWidth - B.capWindowTime * v;
-            int l = Mathf.FloorToInt(x + 1e-4f);
-            return Mathf.Clamp(l, 0, B.maxLength);
-        }
-
-        /// <summary>Окно отрыва (с) для блока длины L на скорости v.</summary>
-        public static float TakeoffWindow(float v, float L)
-        {
-            return (EffectiveDistance(v) - B.playerWidth - L) / Mathf.Max(0.01f, v);
-        }
-
-        public static float SpeedForLcap(int L)
-        {
-            float lo = 0.5f, hi = 40f;
-            for (int i = 0; i < 60; i++)
-            {
-                float m = (lo + hi) * 0.5f;
-                if (Lcap(m) >= L) hi = m; else lo = m;
-            }
-            return hi + 1e-3f;
-        }
-
-        static float[] _levelSpeed;
-
-        /// <summary>Скорость, с которой берётся задача длины L (= уровень потолка L).</summary>
-        public static float LevelSpeed(int L)
-        {
-            if (_levelSpeed == null || _levelSpeed.Length != B.maxLength + 1)
-            {
-                _levelSpeed = new float[B.maxLength + 1];
-                for (int i = 1; i <= B.maxLength; i++) _levelSpeed[i] = SpeedForLcap(i);
-            }
-            return _levelSpeed[Mathf.Clamp(L, 1, B.maxLength)];
-        }
-
-        static float _v0 = -1f;
-
-        /// <summary>Стартовая скорость: берёт задачу длины 1 с комфортным окном, но не больше.</summary>
-        public static float V0
-        {
-            get
-            {
-                if (_v0 > 0) return _v0;
-                _v0 = Mathf.Max(SpeedForLcap(1), SpeedForWindow(1, B.startWindowTime));
-                if (Lcap(_v0) > 1) _v0 = SpeedForLcap(1);
-                return _v0;
-            }
-        }
-
-        public static float VMax => LevelSpeed(B.maxLength);
-
-        /// <summary>
-        /// Окно уровня потолка: ровно хватает на прыжок, которым берётся задача длины = уровню.
-        /// Уровень 0 — меньше, чем нужно для задачи длины 1.
-        /// </summary>
+        /// <summary>Окно уровня потолка: сверху вниз равными шагами.</summary>
         public static float Window(int level)
         {
             if (level <= 0) return H(V0) - 0.3f;
-            return H(Mathf.Max(LevelSpeed(level), V0)) + B.windowMargin;
+            return B.windowTop - (B.ceilingLevels - level) * B.windowStep;
         }
 
-        /// <summary>Минимальная скорость, при которой окно отрыва для длины L не меньше t.</summary>
-        public static float SpeedForWindow(int L, float t)
-        {
-            float lo = 0.5f, hi = 40f;
-            for (int i = 0; i < 60; i++)
-            {
-                float m = (lo + hi) * 0.5f;
-                if (TakeoffWindow(m, L) >= t) hi = m; else lo = m;
-            }
-            return hi + 1e-3f;
-        }
-
+        /// <summary>Скорость, выше которой даже одинарный прыжок бьёт в потолок.</summary>
         public static float VFit(int level)
         {
             if (level <= 0) return 0f;
-            return Mathf.Sqrt(2f * B.gravity * Window(level)) / B.jumpK;
+            float vy = Mathf.Sqrt(2f * GUp * Window(level));
+            return V0 + (vy - B.jumpVyMin) * (VMax - V0) / (B.jumpVyMax - B.jumpVyMin);
         }
 
-        public static float Gain(int L, float v)
+        /// <summary>Дофамин за задачу. Одинарная даёт меньше: полный прирост — только за эпик на пределе.</summary>
+        public static float Gain(int L, float v, bool epic)
         {
-            int cap = Mathf.Max(1, Lcap(v));
-            float r = (float)L / cap;
+            float r = (float)L / Cap(v, epic);
             float k = Mathf.Clamp01((r - B.gainR0) / (1f - B.gainR0));
-            return B.gainMax * k * k;
+            return B.gainMax * k * k * (epic ? 1f : B.gainSingleMul);
         }
 
         public static float Mod(float a, float m)

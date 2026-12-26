@@ -49,6 +49,7 @@ t_overheat = เร็วเกินไปสำหรับหน้าต่�
 t_raise = แตะที่กำแพงเพื่อยกเพดาน
 t_hanging = อย่ากระโดด
 t_retract = รอให้มันจมลงพื้น
+t_epic = งานใหญ่! แตะอีกครั้งกลางอากาศ
 
 skin_office_name = พนักงานออฟฟิศ
 skin_office_desc = ความมั่นคง
@@ -104,7 +105,7 @@ ach_eff_manager_desc = ซื้อผู้อำนวยการ
 ach_perfectionist_name = เพอร์เฟกชันนิสต์
 ach_perfectionist_desc = 50 งานติดโดยไม่พลาด
 ach_big_fish_name = ปลาใหญ่
-ach_big_fish_desc = ปิดงาน 8 SP
+ach_big_fish_desc = ปิดงาน 12 SP
 ach_not_my_zone_name = ไม่ใช่หน้าที่ฉัน
 ach_not_my_zone_desc = ผ่านงานแขวน 20 งานในรอบเดียว
 ach_overtime_name = ทำงานล่วงเวลา

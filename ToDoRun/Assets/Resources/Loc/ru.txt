@@ -49,6 +49,7 @@ t_overheat = Слишком разогнался для этого окна. Н�
 t_raise = Нажми на стену, чтобы поднять потолок
 t_hanging = Не прыгай
 t_retract = Жди, пока уйдёт в пол
+t_epic = Эпик! Тапни ещё раз в полёте
 
 skin_office_name = Офисный
 skin_office_desc = Стабильность.
@@ -104,7 +105,7 @@ ach_eff_manager_desc = Купить Директора
 ach_perfectionist_name = Перфекционист
 ach_perfectionist_desc = 50 задач подряд без провала
 ach_big_fish_name = Крупная рыба
-ach_big_fish_desc = Закрыть задачу на 8 SP
+ach_big_fish_desc = Закрыть задачу на 12 SP
 ach_not_my_zone_name = Не моя зона ответственности
 ach_not_my_zone_desc = 20 висящих задач за забег
 ach_overtime_name = Переработка

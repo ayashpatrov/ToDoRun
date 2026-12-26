@@ -53,7 +53,7 @@ namespace ToDoRun
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
             bot = DebugBot.FromArgs();
-            if (bot.enabled) Save.KeySuffix = "_bot";
+            if (bot.enabled) { Save.KeySuffix = "_bot"; Application.runInBackground = true; }
             string saveKey = Arg("-savekey");               // отдельное сохранение для тестов
             if (saveKey != null) Save.KeySuffix = "_" + saveKey;
             Save.Load();
@@ -103,6 +103,7 @@ namespace ToDoRun
         void HookEvents()
         {
             Sim.OnJump += () => audioMgr.Play("jump", 0.7f, 0.9f + Sim.Dopamine * 0.4f);
+            Sim.OnAirJump += quick => audioMgr.Play("jump", 0.7f, (quick ? 1.25f : 1.45f) + Sim.Dopamine * 0.4f);
             Sim.OnSuccess += (o, gain) =>
             {
                 audioMgr.Play("tick", 0.5f);
@@ -110,16 +111,22 @@ namespace ToDoRun
                 else if (o.type == ObType.Retract && o.ranOver) TryLine("retract_pass");
                 else
                 {
-                    int cap = Mathf.Max(1, JumpMath.Lcap(Sim.v));
-                    float r = (float)o.len / cap;
-                    if (r <= B.gainR0 + 1e-3f) TryLine("task_boring");
+                    float r = (float)o.len / JumpMath.Cap(Sim.v, o.epic);
+                    if (!o.epic && r <= B.gainR0 + 1e-3f) TryLine("task_boring");
                     else if (gain >= B.gainMax * 0.99f) TryLine("task_hard");
+                    else if (o.epic) TryLine("epic");
                 }
                 if (Sim.tasksDone == 10) Tutorial("t_land");
             };
             Sim.OnFailHit += o =>
             {
                 audioMgr.Play("fail", 0.8f);
+                if (bot.enabled && bot.sigma <= 0f)   // безошибочный бот ошибся — возможно, место непроходимо
+                {
+                    var prev = Sim.obstacles.FindLast(q => q.x < o.x);
+                    var who = Sim.people.Find(q => Mathf.Abs(q.meet - o.x) < 20f);
+                    Debug.Log($"[FAIL] {o.type} len={o.len}/{o.lenMax} epic={o.epic} v={Sim.v + B.failSpeedPenalty:F2} capS={JumpMath.CapSingle(Sim.v + B.failSpeedPenalty)} dx={Sim.px - o.x:F2} py={Sim.py:F2} airT={Sim.airT:F2} air2={Sim.airJumped} level={Sim.level} n={Sim.tasksDone} prev={prev?.type} {prev?.len} epic={prev?.epic} prevEnd={(prev != null ? prev.End - o.x : 0):F1} person={(who != null ? who.meet - o.x : 0):F1}");
+                }
                 Haptics.Vibrate(B.failVibrateMs);
             };
             Sim.OnShrinkDone += () =>
@@ -400,7 +407,11 @@ namespace ToDoRun
                 while (acc >= FixedDt && guard++ < 120 * bot.simSpeed)
                 {
                     bot.Think(Sim, this);
+                    float x0 = Sim.px;
                     Sim.Step(FixedDt);
+                    // край экрана едет вместе с персонажем и внутри кадра: на ускорении бота трасса не отстаёт
+                    Sim.viewLeft += Sim.px - x0;
+                    Sim.viewRight += Sim.px - x0;
                     acc -= FixedDt;
                 }
             }
@@ -497,6 +508,7 @@ namespace ToDoRun
             {
                 if (o.announced || o.x > Sim.viewRight - 2f) continue;
                 o.announced = true;
+                if (o.epic && o.type == ObType.Normal) Tutorial("t_epic");
                 if (o.type == ObType.Hanging) Tutorial("t_hanging");
                 else if (o.type == ObType.Retract) Tutorial("t_retract");
             }
@@ -536,7 +548,7 @@ namespace ToDoRun
 
         void OnApplicationFocus(bool focus)
         {
-            if (!focus && (state == State.Playing || state == State.Countdown)) Pause();
+            if (!focus && !bot.enabled && (state == State.Playing || state == State.Countdown)) Pause();
         }
 
         void OnApplicationQuit()
@@ -702,6 +714,7 @@ namespace ToDoRun
                     ShowEpitaph();
                     break;
                 case "people": B.unlockPeople = 0; B.unlockDept = 0; B.peopleMinTasks = 1; B.peopleChance = 1f; NewGame(); break;
+                case "epic": B.unlockEpic = 0; B.epicChance = 1f; NewGame(); Sim.v = Sim.vMax * 0.95f; break;
                 case "dept": // Департамент на высоком дофамине, без прыжка — столкновение
                     B.firstObstacleDistance = 40f; NewGame(); Sim.v = Sim.vMax * 0.95f;
                     Sim.AddPerson(new Person { kind = PersonKind.Dept, meet = 30f });

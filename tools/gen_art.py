@@ -355,6 +355,7 @@ def block(name, fill, border, light, shade):
 
 def gen_blocks():
     block('blk_normal', '#EDE6D6', '#8C8475', '#FFFFFF', '#C9C0AE')
+    block('blk_epic', '#CDB0F5', '#6B4A9E', '#EFE2FF', '#A584D6')
     block('blk_hanging', '#F2C6D8', '#9A5D78', '#FFE6F0', '#D79AB5')
     block('blk_retract', '#BDEAF0', '#4E8E99', '#E6FBFF', '#8CC6CF')
     block('blk_growing', '#F7D7A8', '#A8743A', '#FFF0D9', '#D9AE73')

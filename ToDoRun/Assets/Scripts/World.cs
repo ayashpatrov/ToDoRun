@@ -121,6 +121,7 @@ namespace ToDoRun
             };
             sim.OnGrey += o => { if (o.touched) Collapse(o, false); };
             sim.OnRaise += () => DustLine(true);
+            sim.OnAirJump += quick => fx.Burst(new Vector2(sim.px, sim.py), new Color(0.85f, 0.85f, 0.95f), 8, 2.5f, true);
 
             SetSkin(Save.D.skin);
             lastLevel = sim.level;
@@ -170,7 +171,7 @@ namespace ToDoRun
                 ObType.Hanging => "blk_hanging",
                 ObType.Retract => "blk_retract",
                 ObType.Growing => "blk_growing",
-                _ => "blk_normal",
+                _ => o.epic ? "blk_epic" : "blk_normal",
             };
             v.body.sprite = Art.Sprite(spr);
             v.body.enabled = true;
@@ -231,7 +232,7 @@ namespace ToDoRun
                 ObType.Hanging => new Color(0.95f, 0.75f, 0.85f),
                 ObType.Retract => new Color(0.74f, 0.92f, 0.95f),
                 ObType.Growing => new Color(0.97f, 0.84f, 0.66f),
-                _ => new Color(0.93f, 0.90f, 0.84f),
+                _ => o.epic ? new Color(0.80f, 0.68f, 0.98f) : new Color(0.93f, 0.90f, 0.84f),
             };
             for (int i = 0; i < o.len; i++)
                 fx.Burst(new Vector2(o.x + i + 0.5f, y0 + h * 0.5f), c, 8, 3.5f, true);
@@ -270,7 +271,7 @@ namespace ToDoRun
 
         void UpdateCamera()
         {
-            float camX = sim.px + ViewW * 0.30f;   // персонаж на 20% ширины: больше видно вперёд
+            float camX = sim.px + ViewW * 0.38f;   // персонаж на 12% ширины: больше видно вперёд
             camX = Mathf.Round(camX * PPU) / PPU;
             float camY = -FloorDepth + cam.orthographicSize;
             cam.transform.position = new Vector3(camX, camY, -10f);
@@ -382,7 +383,7 @@ namespace ToDoRun
                 }
                 else wallEdge.color = Color.white;
             }
-            initLine.enabled = true;
+            initLine.enabled = !sim.idle;
             initLine.transform.position = new Vector3(left - 1f + (w + 2f) * 0.5f, init + 0.5f / PPU, 0);
             initLine.transform.localScale = new Vector3((w + 2f) * PPU, 1f, 1f);
         }
@@ -473,7 +474,9 @@ namespace ToDoRun
                     cy += 0.6f * v.chkFall;
                     v.chk.color = new Color(1, 1, 1, Mathf.Clamp01(1f - v.chkFall / 0.8f));
                 }
-                v.chk.transform.position = new Vector3(o.x + o.len * 0.5f, cy, 0);
+                // чекбокс длинной задачи не прячется за краями экрана: видно и цель, и галочку
+                float cx = Mathf.Clamp(Mathf.Clamp(o.x + o.len * 0.5f, ViewLeft + 0.75f, ViewRight - 0.75f), o.x + 0.5f, o.End - 0.5f);
+                v.chk.transform.position = new Vector3(Mathf.Round(cx * PPU) / PPU, cy, 0);
             }
         }
     }

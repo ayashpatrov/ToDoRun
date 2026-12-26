@@ -10,6 +10,8 @@ namespace ToDoRun
     ///   -botskill 0.05     разброс момента прыжка, с (0 — идеально)
     ///   -botraise          бот поднимает потолок, когда может
     ///   -simspeed 10       ускорение симуляции
+    ///   -botspam apex      всегда жать второй тап (quick|apex|late)
+    ///   -set имя=число,…   подменить числа GameBalance
     ///   -runs 50           сыграть N забегов, записать итоги в лог и выйти
     ///   -wallet 100        стартовый кошелёк (только для теста)
     /// В обычной игре ничего не делает.
@@ -27,9 +29,11 @@ namespace ToDoRun
         Person targetPerson;
         float personX;
         int peopleHits;
+        float tapAt = -1f;            // когда жать второй тап, с после отрыва
+        public string spam;           // quick|apex|late: жать второй тап всегда, даже когда не нужно
         readonly System.Random rng = new System.Random(1);
         readonly StringBuilder report = new StringBuilder();
-        int sumScore, sumTasks, sumCoins, ceilingDeaths, raisesUsed, finishes;
+        int sumFailed, sumScore, sumTasks, sumCoins, ceilingDeaths, raisesUsed, finishes;
         float sumTime;
 
         public static DebugBot FromArgs()
@@ -43,6 +47,16 @@ namespace ToDoRun
                 {
                     case "-autoplay": bot.enabled = true; break;
                     case "-botskill": float.TryParse(next, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out bot.sigma); break;
+                    case "-set":   // подмена баланса без пересборки: -set airJumpMul=0.75,epicChance=0.5
+                        foreach (var kv in next.Split(','))
+                        {
+                            var p = kv.Split('=');
+                            var f = typeof(GameBalance).GetField(p[0]);
+                            if (f == null || p.Length < 2) { Debug.LogError("-set: " + kv); continue; }
+                            f.SetValue(Balance.B, Convert.ChangeType(p[1], f.FieldType, System.Globalization.CultureInfo.InvariantCulture));
+                        }
+                        break;
+                    case "-botspam": bot.spam = next; break;
                     case "-botraise": bot.raise = true; break;
                     case "-simspeed": int.TryParse(next, out bot.simSpeed); break;
                     case "-runs": int.TryParse(next, out bot.runs); break;
@@ -64,12 +78,17 @@ namespace ToDoRun
         {
             if (!enabled || !sim.Playing) return;
             var B = Balance.B;
-            if (raise && sim.level <= 2 && sim.CanRaise(Save.D.coins))
+            if (raise && sim.level <= 4 && sim.CanRaise(Save.D.coins))
             {
                 game.BotRaise();
                 raisesUsed++;
             }
-            if (!sim.grounded) { targetOb = null; return; }
+            if (!sim.grounded)
+            {
+                targetOb = null;
+                if (tapAt >= 0f && !sim.airJumped && sim.airT >= tapAt) { sim.PressJump(); tapAt = -1f; }
+                return;
+            }
             if (sim.overheated) return; // остываем: сознательно не прыгаем
 
             float hw = sim.HalfW;
@@ -89,37 +108,50 @@ namespace ToDoRun
                 {
                     targetPerson = who;
                     targetOb = null;
-                    personX = who.meet - JumpMath.MidOffset(sim.v) + Gauss() * sigma * sim.v;
+                    personX = who.meet - JumpMath.Single(sim.v).Mid + Gauss() * sigma * sim.v;
                 }
-                if (sim.px >= personX) { sim.PressJump(); personX = float.MaxValue; }
+                if (sim.px >= personX) { sim.PressJump(); personX = float.MaxValue; tapAt = SpamTap(sim); }
                 return;
             }
             if (next == null) return;
             if (next.type == ObType.Hanging) return;
-            int cap = JumpMath.Lcap(sim.v);
+            int cap = JumpMath.CapSingle(sim.v);
             if (next.type == ObType.Retract && next.len > cap) return;
 
             if (targetOb != next)
             {
                 targetOb = next;
-                float xtMid = next.x + next.lenMax * 0.5f - JumpMath.MidOffset(sim.v);
+                arc = JumpMath.Plan(sim.v, next.lenMax, sim.CeilY - B.playerHeight - 0.1f - sigma * 12f);   // чем хуже чувство ритма, тем дальше держится от потолка
+                float xtMid = next.x + next.lenMax * 0.5f - arc.Mid;
                 targetX = xtMid + Gauss() * sigma * sim.v;
             }
-            if (sim.px >= targetX) { sim.PressJump(); targetOb = null; targetX = float.MaxValue; }
+            if (sim.px >= targetX) { sim.PressJump(); targetOb = null; targetX = float.MaxValue;
+                tapAt = arc.Double ? Mathf.Clamp(arc.t2 + Gauss() * sigma, 0.03f, JumpMath.LateTap(sim.v)) : SpamTap(sim);
+            }
+        }
+
+        JumpArc arc;
+
+        /// <summary>Бот-спамер: второй тап там, где он не нужен (если не убьёт об потолок).</summary>
+        float SpamTap(RunSim sim)
+        {
+            if (string.IsNullOrEmpty(spam)) return -1f;
+            float t = spam == "quick" ? 0.1f : spam == "apex" ? JumpMath.Vy(sim.v) / JumpMath.GUp : JumpMath.LateTap(sim.v);
+            return JumpMath.Arc(sim.v, t).top < sim.CeilY - Balance.B.playerHeight - 0.1f ? t : -1f;
         }
 
         public bool OnRunEnded(RunSim sim)
         {
             if (!enabled || runs <= 0) return false;
             played++;
-            sumScore += sim.score; sumTasks += sim.tasksDone; sumCoins += sim.coinsRun; sumTime += sim.time;
+            sumFailed += sim.tasksFailed; sumScore += sim.score; sumTasks += sim.tasksDone; sumCoins += sim.coinsRun; sumTime += sim.time;
             peopleHits += sim.peopleHit;
             if (sim.cause == DeathCause.Ceiling) ceilingDeaths++;
             if (sim.cause == DeathCause.Finish) finishes++;
             report.AppendLine($"[BOT] run {played}: score={sim.score} tasks={sim.tasksDone} failed={sim.tasksFailed} time={sim.time:F1}s coins={sim.coinsRun} peak={sim.DopamineOf(sim.peakV) * 100:F0}% maxTask={sim.maxTask} people={sim.peopleHit} cause={sim.cause} raises={sim.raises}");
             if (played >= runs)
             {
-                report.AppendLine($"[BOT] SUMMARY sigma={sigma} runs={played} avgScore={sumScore / (float)played:F1} avgTasks={sumTasks / (float)played:F1} avgTime={sumTime / played:F1}s avgCoins={sumCoins / (float)played:F2} ceilingDeaths={ceilingDeaths} raises={raisesUsed} finishes={finishes} avgPeopleHit={peopleHits / (float)played:F1}");
+                report.AppendLine($"[BOT] SUMMARY sigma={sigma} spam={spam} runs={played} avgScore={sumScore / (float)played:F1} avgTasks={sumTasks / (float)played:F1} avgTime={sumTime / played:F1}s avgCoins={sumCoins / (float)played:F2} avgFailed={sumFailed / (float)played:F1} ceilingDeaths={ceilingDeaths} raises={raisesUsed} finishes={finishes} avgPeopleHit={peopleHits / (float)played:F1}");
                 Debug.Log(report.ToString());
                 Application.Quit();
                 return false;

@@ -138,3 +138,8 @@ Competency matrix not filled in.
 You failed the assessment.
 Your assessment is scheduled.
 Where is your growth plan?
+
+[epic]
+Epic closed.
+Decomposition is for the weak.
+Done in one sprint.

@@ -16,6 +16,7 @@ namespace ToDoRun
         public bool touched;          // касание (для анимации обрушения)
         public float plannedGain;
         public bool atCap;
+        public bool epic;             // одним тапом не взять: нужен второй
         public bool announced;        // для обучения: впервые показан на экране
         public bool ranOver;          // выдвижной: по нему пробежали, пока он был в полу (ачивка «Кайрос»)
 
@@ -96,7 +97,7 @@ namespace ToDoRun
             switch (type)
             {
                 case ObType.Hanging:
-                    y0 = B.hangBottom; y1 = B.hangTop;
+                    y0 = B.hangBottom; y1 = 99f;   // цепи тоже чужие: сверху не перелететь
                     break;
                 case ObType.Retract:
                     if (height <= 0.001f) return false;

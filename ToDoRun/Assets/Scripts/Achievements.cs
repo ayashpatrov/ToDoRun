@@ -76,7 +76,7 @@ namespace ToDoRun
                 groundFailStreak = 0;
                 successStreak++;
                 if (successStreak >= 50) Unlock("perfectionist");
-                if (o.len >= 8) Unlock("big_fish");
+                if (o.len >= 12) Unlock("big_fish");
                 if (o.type == ObType.Hanging && ++hangingPassed >= 20) Unlock("not_my_zone");
                 if (o.type == ObType.Growing) Unlock("creative");
                 if (o.type == ObType.Retract && o.ranOver) Unlock("kairos");

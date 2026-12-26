@@ -49,6 +49,7 @@ t_overheat = Too fast for this window. Don't jump, or raise the ceiling
 t_raise = Tap the wall to raise the ceiling
 t_hanging = Don't jump
 t_retract = Wait for it to sink
+t_epic = Epic! Tap again in mid-air
 
 skin_office_name = Office worker
 skin_office_desc = Stability.
@@ -104,7 +105,7 @@ ach_eff_manager_desc = Buy the Director
 ach_perfectionist_name = Perfectionist
 ach_perfectionist_desc = 50 tasks in a row, no fails
 ach_big_fish_name = Big Fish
-ach_big_fish_desc = Close an 8 SP task
+ach_big_fish_desc = Close a 12 SP task
 ach_not_my_zone_name = Not My Area
 ach_not_my_zone_desc = Pass 20 hanging tasks in a run
 ach_overtime_name = Overtime
