@@ -1,0 +1,9 @@
+# id | цена. Спрайты: Art/char_{id}_{кадр}.png, названия: skin_{id}_name / skin_{id}_desc в Loc
+office | 0
+intern | 30
+courier | 60
+freelancer | 100
+manager | 150
+coach | 250
+director | 400
+investor | 600

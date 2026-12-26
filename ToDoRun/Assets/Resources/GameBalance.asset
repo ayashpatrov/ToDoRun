@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: GameBalance
+  m_EditorClassIdentifier: Assembly-CSharp:ToDoRun:GameBalance
+  gravity: 30
+  jumpK: 1.7
+  fallGravityMul: 2.2
+  playerWidth: 0.7
+  playerHeight: 1
+  blockHeight: 1
+  capWindowTime: 0.15
+  startWindowTime: 0.22
+  maxLength: 8
+  gainMax: 0.15
+  gainR0: 0.4
+  failSpeedPenalty: 0.8
+  ceilingLevels: 8
+  windowMargin: 0.15
+  ceilingAnimTime: 0.3
+  deathDescendTime: 1.5
+  deathHitFreeze: 0.25
+  invulnTime: 1
+  stumbleTime: 0.3
+  jumpBuffer: 0.1
+  hangBottom: 1.25
+  hangTop: 2.25
+  hangMinLen: 1
+  hangMaxLen: 4
+  retractUp: 0.8
+  retractMove: 0.2
+  retractDownMin: 0.8
+  retractDownMargin: 0.25
+  retractOverCap: 3
+  growInterval: 0.8
+  growLockDistance: 3
+  atCapChance: 0.35
+  atCapGuarantee: 4
+  spawnAheadScreens: 1.5
+  firstObstacleDistance: 10
+  unlockHanging: 20
+  unlockRetract: 50
+  unlockGrowing: 90
+  unlockCombos: 140
+  gapTimes:
+  - 0.45
+  - 0.4
+  - 0.33
+  - 0.27
+  - 0.2
+  weightNormal: 55
+  weightHanging: 15
+  weightRetract: 15
+  weightGrowing: 15
+  comboChance: 0.25
+  coinChanceAtCap: 0.45
+  coinChanceNearCap: 0.2
+  coinChanceHanging: 0.4
+  coinSize: 0.6
+  raiseBasePrice: 10
+  raisePriceMultiplier: 2
+  lineCooldown: 8
+  lineDuration: 1.5
+  failVibrateMs: 80
+  deathVibrateMs: 200
+  overheatBeepInterval: 0.5
+  countdownStep: 0.4
+  saturationLow: 0.08
+  saturationHigh: 1.35
+  vignetteMax: 0.85

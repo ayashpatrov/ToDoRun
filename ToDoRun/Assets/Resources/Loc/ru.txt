@@ -1,0 +1,146 @@
+# Русский
+lang_name = Русский
+title = ToDoRun
+subtitle = Беги. Делай. Не думай.
+
+menu_new = Новая игра
+menu_shop = Магазин
+menu_stats = Статистика
+menu_options = Опции
+menu_exit = Выход
+back = Назад
+
+opt_title = Опции
+opt_music = Музыка
+opt_sfx = Эффекты
+opt_vibration = Вибрация
+opt_language = Язык
+on = ВКЛ
+off = ВЫКЛ
+
+hud_score = SP: {0}
+hud_dopamine = дофамин
+
+pause_title = Пауза
+pause_resume = Продолжить
+pause_menu = В меню
+
+dialog_raise = Вы действительно хотите расширить окно возможностей?
+dialog_yes = Да, за {0} ⦿
+dialog_no = Нет
+
+epi_title_window = ОКНО ВОЗМОЖНОСТЕЙ ЗАКРЫТО
+epi_title_ceiling = ВРЕМЯ УПУЩЕНО
+epi_record = Новый рекорд!
+epi_again = Ещё раз
+epi_menu = Меню
+
+stats_title = Статистика
+
+shop_title = Магазин
+shop_buy = Купить
+shop_wear = Надеть
+shop_worn = Надет
+
+t_jump = Пробел / тап — прыжок
+t_land = Не приземляйся на задачи
+t_ceiling = Потолок опустился. Коснёшься его в прыжке — конец
+t_overheat = Слишком разогнался для этого окна. Не прыгай или подними потолок
+t_raise = Нажми на стену, чтобы поднять потолок
+t_hanging = Не прыгай
+t_retract = Жди, пока уйдёт в пол
+
+skin_office_name = Офисный
+skin_office_desc = Стабильность.
+skin_intern_name = Стажёр
+skin_intern_desc = Полон энтузиазма. Пока.
+skin_courier_name = Курьер
+skin_courier_desc = Всегда в пути.
+skin_freelancer_name = Фрилансер
+skin_freelancer_desc = Свободен. От выходных.
+skin_manager_name = Менеджер
+skin_manager_desc = Синергия.
+skin_coach_name = Коуч
+skin_coach_desc = Выйди из зоны комфорта.
+skin_director_name = Директор
+skin_director_desc = Отвечает за всё. Особенно за чужие ошибки.
+skin_investor_name = Инвестор
+skin_investor_desc = Успешный успех.
+
+opt_credits = Авторы
+credits_title = Авторы
+credits_body = ToDoRun\n\nНейрослоп, конечно, но хотя бы промт писал человеком. Код, графика, звук, музыка и баланс сделаны Claude (Anthropic).\n\nШрифт: GNU Unifont 17.0.05. Copyright © 1998–2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller, Johnnie Weaver, David Corbett, Ælla Chiana Moskopp, Rebecca Bettencourt, Ho-Seok Ee и др. Лицензия: SIL Open Font License 1.1 (scripts.sil.org/OFL) и GNU GPL 2+ с исключением для встраивания шрифтов. unifoundry.com/unifont\n\nДвижок: Unity.
+epi_best = Рекорд: {0} SP
+st_games = забегов
+st_best = рекорд SP
+st_total = SP всего
+st_longest = самый долгий забег
+st_done = задач выполнено
+st_failed = задач провалено
+st_earned = монет заработано
+st_ceiling = монет на потолок
+st_skins = монет на скины
+shop_owned = уже есть
+epi_score = {0} SP
+record_marker = {0} SP
+
+# ачивки
+menu_ach = Ачивки
+ach_title = Ачивки {0}/{1}
+ach_unlocked = Ачивка: {0}
+ach_secret = Секретная ачивка
+ach_first_day_name = Первый рабочий день
+ach_first_day_desc = Отыграть первый забег
+ach_burnout_name = Выгорание
+ach_burnout_desc = Умереть на 95% дофамина
+ach_procrastinator_name = Прокрастинатор
+ach_procrastinator_desc = 5 провалов подряд без прыжка
+ach_self_invest_name = Инвестиция в себя
+ach_self_invest_desc = 3 подъёма потолка за забег
+ach_stability_name = Стабильность
+ach_stability_desc = 3 забега подряд с равными SP
+ach_eff_manager_name = Эффективный менеджер
+ach_eff_manager_desc = Купить Директора
+ach_perfectionist_name = Перфекционист
+ach_perfectionist_desc = 50 задач подряд без провала
+ach_big_fish_name = Крупная рыба
+ach_big_fish_desc = Закрыть задачу на 8 SP
+ach_not_my_zone_name = Не моя зона ответственности
+ach_not_my_zone_desc = 20 висящих задач за забег
+ach_overtime_name = Переработка
+ach_overtime_desc = Забег дольше 2 минут
+ach_impostor_name = Синдром самозванца
+ach_impostor_desc = Побить рекорд ровно на 1 SP
+ach_rainy_day_name = Копил на чёрный день
+ach_rainy_day_desc = Умереть со 100+ ⦿ без подъёмов
+ach_time_lost_name = Время упущено
+ach_time_lost_desc = 10 раз удариться о потолок
+ach_veteran_name = Ветеран офиса
+ach_veteran_desc = Сыграть 100 забегов
+ach_all_skins_name = Мастер на все руки
+ach_all_skins_desc = Купить все скины
+ach_mother_teresa_name = Мать Тереза
+ach_mother_teresa_desc = Взять чужую задачу
+ach_moneybags_name = Толстосум
+ach_moneybags_desc = Накопить 1000 монет
+ach_workaholic_name = Трудоголик
+ach_workaholic_desc = Закрыть задач на 1000 SP
+ach_creative_name = Творческий подход
+ach_creative_desc = Закрыть растущую задачу
+ach_kairos_name = Кайрос
+ach_kairos_desc = Пробежать по скрытой задаче
+
+# планёрка
+daily_name = Планёрка
+daily_task = Закрой {0} задач → +{1} ⦿
+daily_tomorrow = Новая — завтра
+daily_done = ✓ Планёрка закрыта! +{0} ⦿
+notif_channel = Планёрка
+notif_channel_desc = Ежедневное напоминание в 9:30
+notif_title = Планёрка в 9:30
+notif_text_0 = Задача на сегодня: закрыть {0} задач. Премия {1} ⦿
+notif_text_1 = Доброе утро! Спринт сам себя не закроет: {0} задач, {1} ⦿
+notif_text_2 = Митинг на 5 минут: {0} задач — и {1} ⦿ ваши
+st_daily = планёрок
+epi_closed = Закрыто: {0} SP
+epi_earned = +{0} ⦿

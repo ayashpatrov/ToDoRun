@@ -1,0 +1,210 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ToDoRun
+{
+    /// <summary>
+    /// Генератор трассы (спека, раздел 7). Планирует задачи впереди так, чтобы
+    /// каждая была проходима при скорости, которую игрок будет иметь, если не ошибётся.
+    /// </summary>
+    public class Generator
+    {
+        struct PlanItem
+        {
+            public ObType type;
+            public int len;
+            public int lenMax;
+            public bool combo;
+            public bool antiphase;
+        }
+
+        readonly RunSim sim;
+        System.Random rng;
+        GameBalance B => Balance.B;
+
+        public int n;
+        int sinceCap;
+        float prevMid, prevMax;
+        public float lastEnd;
+        readonly Queue<PlanItem> queue = new Queue<PlanItem>();
+        Obstacle lastRetract;
+
+        public Generator(RunSim s) { sim = s; }
+
+        public void Reset(float startX, int seed)
+        {
+            rng = new System.Random(seed);
+            n = 0;
+            sinceCap = 0;
+            prevMid = prevMax = startX + B.firstObstacleDistance;
+            lastEnd = startX;
+            queue.Clear();
+            lastRetract = null;
+        }
+
+        float R() => (float)rng.NextDouble();
+        int RI(int a, int b) => a >= b ? a : rng.Next(a, b + 1);
+
+        public void Fill(float untilX)
+        {
+            int guard = 0;
+            while (lastEnd < untilX && guard++ < 32) PlanNext();
+        }
+
+        float GapTime(bool combo)
+        {
+            var g = B.gapTimes;
+            if (g == null || g.Length == 0) return 0.3f;
+            if (combo) return g[g.Length - 1];
+            int i = n < B.unlockHanging ? 0 : n < B.unlockRetract ? 1 : n < B.unlockGrowing ? 2 : n < B.unlockCombos ? 3 : 4;
+            return g[Mathf.Min(i, g.Length - 1)];
+        }
+
+        void PlanNext()
+        {
+            float vp = sim.PlannedSpeed();
+            int cap = Mathf.Max(1, JumpMath.Lcap(vp));
+            if (queue.Count == 0 && n >= B.unlockCombos && R() < B.comboChance) EnqueueCombo(cap);
+            PlanItem it = queue.Count > 0 ? queue.Dequeue() : RandomItem(cap);
+            Place(it, vp, cap);
+            n++;
+        }
+
+        int GroundLen(int cap)
+        {
+            sinceCap++;
+            int L;
+            if (sinceCap >= B.atCapGuarantee || R() < B.atCapChance) L = cap;
+            else L = Mathf.Max(1, RI(cap - 2, cap - 1));
+            if (L >= cap) sinceCap = 0;
+            return L;
+        }
+
+        PlanItem RandomItem(int cap)
+        {
+            float wN = B.weightNormal;
+            float wH = n >= B.unlockHanging ? B.weightHanging : 0f;
+            float wR = n >= B.unlockRetract ? B.weightRetract : 0f;
+            float wG = n >= B.unlockGrowing ? B.weightGrowing : 0f;
+            float r = R() * (wN + wH + wR + wG);
+            var it = new PlanItem();
+            if ((r -= wN) < 0) it.type = ObType.Normal;
+            else if ((r -= wH) < 0) it.type = ObType.Hanging;
+            else if ((r -= wR) < 0) it.type = ObType.Retract;
+            else it.type = ObType.Growing;
+
+            switch (it.type)
+            {
+                case ObType.Normal:
+                    it.len = GroundLen(cap);
+                    break;
+                case ObType.Hanging:
+                    it.len = RI(B.hangMinLen, B.hangMaxLen);
+                    break;
+                case ObType.Retract:
+                    it.len = RI(Mathf.Max(1, cap - 2), Mathf.Min(cap + B.retractOverCap, B.maxLength));
+                    if (it.len >= cap) sinceCap = 0;
+                    break;
+                case ObType.Growing:
+                    it.lenMax = cap;
+                    it.len = Mathf.Max(1, cap - 2);
+                    sinceCap = 0;
+                    break;
+            }
+            if (it.lenMax < it.len) it.lenMax = it.len;
+            return it;
+        }
+
+        void EnqueueCombo(int cap)
+        {
+            void Add(ObType t, int len, int lenMax = 0, bool anti = false)
+            {
+                queue.Enqueue(new PlanItem { type = t, len = len, lenMax = Mathf.Max(len, lenMax), combo = true, antiphase = anti });
+            }
+            switch (RI(0, 4))
+            {
+                case 0: // рутина
+                    Add(ObType.Normal, 1); Add(ObType.Normal, 1); Add(ObType.Normal, 1);
+                    break;
+                case 1: // прыгнул, приземлился, не прыгай
+                    Add(ObType.Normal, Mathf.Max(1, cap - 1)); Add(ObType.Hanging, 2);
+                    break;
+                case 2: // два выдвижных в противофазе
+                    int l = RI(Mathf.Max(1, cap - 1), cap);
+                    Add(ObType.Retract, l); Add(ObType.Retract, l, 0, true);
+                    break;
+                case 3: // висящий, затем длинный
+                    Add(ObType.Hanging, 3); Add(ObType.Normal, cap);
+                    break;
+                default: // растущий, затем выдвижной
+                    Add(ObType.Growing, Mathf.Max(1, cap - 2), cap); Add(ObType.Retract, Mathf.Max(1, cap - 1));
+                    break;
+            }
+        }
+
+        void Place(PlanItem it, float vp, int cap)
+        {
+            float tg = GapTime(it.combo);
+            float hw = B.playerWidth * 0.5f;
+            float D = JumpMath.D(vp);
+            float mid = JumpMath.MidOffset(vp);   // дуга несимметрична: середина окна над блоком не в D/2
+            JumpMath.Times(vp, B.blockHeight, out float t1, out float t2);
+
+            var ob = new Obstacle { type = it.type, len = it.len, lenMax = Mathf.Max(it.len, it.lenMax) };
+            bool groundRun = it.type == ObType.Hanging || (it.type == ObType.Retract && it.len > cap);
+            float a, newMid, newMax;
+
+            if (!groundRun)
+            {
+                float L = ob.lenMax;
+                float a1 = prevMid + tg * vp - L * 0.5f + mid;     // tGap от приземления до середины окна
+                float a2 = prevMax - L - hw + vp * t2 + 0.05f;          // всё окно отрыва после самого позднего приземления
+                float a3 = prevMax + hw + 0.15f;                         // не приземлиться на блок
+                a = Mathf.Max(a1, Mathf.Max(a2, a3));
+                float xtMid = a + L * 0.5f - mid;
+                float xtMax = a - hw - vp * t1;
+                newMid = xtMid + D;
+                newMax = xtMax + D;
+                if (it.type == ObType.Retract) newMax = Mathf.Max(newMax, a + L + hw + 0.05f);
+            }
+            else
+            {
+                a = Mathf.Max(prevMax + hw + 0.25f, prevMid + tg * vp * 0.5f + hw);
+                newMid = newMax = a + ob.len + hw + 0.05f;
+            }
+            ob.x = a;
+            ob.plannedGain = it.type == ObType.Hanging ? 0f : JumpMath.Gain(ob.lenMax, vp);
+            ob.atCap = it.type == ObType.Normal && ob.len >= cap;
+
+            if (it.type == ObType.Retract)
+            {
+                ob.tDown = Mathf.Max(B.retractDownMin, (ob.len + B.playerWidth) / vp + B.retractDownMargin);
+                ob.cycle = B.retractUp + 2f * B.retractMove + ob.tDown;
+                ob.synced = ob.len > cap;
+                if (ob.synced)
+                {
+                    float vAvg = Mathf.Max(0.1f, (sim.v + vp) * 0.5f);
+                    float tArr = (a - hw - sim.px) / vAvg;
+                    ob.tau = JumpMath.Mod(ob.DownStart + B.retractDownMargin * 0.5f - tArr, ob.cycle);
+                }
+                else if (it.antiphase && lastRetract != null)
+                {
+                    ob.tau = JumpMath.Mod(lastRetract.tau + ob.cycle * 0.5f, ob.cycle);
+                }
+                else ob.tau = R() * ob.cycle;
+                ob.height = ob.RetractHeight(ob.tau);
+                lastRetract = ob;
+            }
+
+            if (it.type == ObType.Normal && R() < (ob.atCap ? B.coinChanceAtCap : ob.len == cap - 1 ? B.coinChanceNearCap : 0f))
+                sim.AddCoin(a + ob.len * 0.5f, JumpMath.HeightOverMid(vp) + B.playerHeight * 0.5f);
+            if (it.type == ObType.Hanging && R() < B.coinChanceHanging)
+                sim.AddCoin(a + ob.len * 0.5f, 0.5f);
+
+            sim.AddObstacle(ob);
+            prevMid = newMid;
+            prevMax = newMax;
+            lastEnd = Mathf.Max(newMax, a + ob.lenMax);
+        }
+    }
+}

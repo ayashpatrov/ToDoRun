@@ -1,0 +1,146 @@
+# ไทย (машинный перевод автора, перед релизом показать носителю языка)
+lang_name = ไทย
+title = ToDoRun
+subtitle = วิ่ง ทำ อย่าคิด
+
+menu_new = เกมใหม่
+menu_shop = ร้านค้า
+menu_stats = สถิติ
+menu_options = ตั้งค่า
+menu_exit = ออก
+back = กลับ
+
+opt_title = ตั้งค่า
+opt_music = เพลง
+opt_sfx = เสียงประกอบ
+opt_vibration = การสั่น
+opt_language = ภาษา
+on = เปิด
+off = ปิด
+
+hud_score = SP: {0}
+hud_dopamine = โดพามีน
+
+pause_title = หยุดชั่วคราว
+pause_resume = เล่นต่อ
+pause_menu = เมนูหลัก
+
+dialog_raise = คุณต้องการขยายหน้าต่างแห่งโอกาสจริงหรือ?
+dialog_yes = ใช่ {0} ⦿
+dialog_no = ไม่
+
+epi_title_window = หน้าต่างแห่งโอกาสปิดแล้ว
+epi_title_ceiling = หมดเวลาแล้ว
+epi_record = สถิติใหม่!
+epi_again = อีกครั้ง
+epi_menu = เมนู
+
+stats_title = สถิติ
+
+shop_title = ร้านค้า
+shop_buy = ซื้อ
+shop_wear = สวม
+shop_worn = สวมอยู่
+
+t_jump = Space / แตะ เพื่อกระโดด
+t_land = อย่าลงบนงาน
+t_ceiling = เพดานต่ำลง ถ้าชนตอนกระโดดคือจบ
+t_overheat = เร็วเกินไปสำหรับหน้าต่างนี้ อย่ากระโดด หรือยกเพดาน
+t_raise = แตะที่กำแพงเพื่อยกเพดาน
+t_hanging = อย่ากระโดด
+t_retract = รอให้มันจมลงพื้น
+
+skin_office_name = พนักงานออฟฟิศ
+skin_office_desc = ความมั่นคง
+skin_intern_name = เด็กฝึกงาน
+skin_intern_desc = เต็มไปด้วยไฟ ตอนนี้
+skin_courier_name = ไรเดอร์
+skin_courier_desc = อยู่บนถนนเสมอ
+skin_freelancer_name = ฟรีแลนซ์
+skin_freelancer_desc = อิสระ จากวันหยุด
+skin_manager_name = ผู้จัดการ
+skin_manager_desc = ซินเนอร์จี
+skin_coach_name = โค้ช
+skin_coach_desc = ออกจากคอมฟอร์ตโซน
+skin_director_name = ผู้อำนวยการ
+skin_director_desc = รับผิดชอบทุกอย่าง โดยเฉพาะความผิดของคนอื่น
+skin_investor_name = นักลงทุน
+skin_investor_desc = สำเร็จอย่างสำเร็จ
+
+opt_credits = ผู้สร้าง
+credits_title = ผู้สร้าง
+credits_body = ToDoRun\n\nคิดโดยมนุษย์ โค้ด ภาพ เสียง ดนตรี และสมดุลเกม ทำร่วมกับ Claude (Anthropic)\n\nฟอนต์: GNU Unifont 17.0.05. Copyright © 1998–2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller, Johnnie Weaver, David Corbett, Ælla Chiana Moskopp, Rebecca Bettencourt, Ho-Seok Ee, et al. License: SIL Open Font License 1.1 (scripts.sil.org/OFL) and GNU GPL 2+ with the GNU Font Embedding Exception. unifoundry.com/unifont\n\nเอนจิน: Unity
+epi_best = สถิติ: {0} SP
+st_games = รอบ
+st_best = SP สูงสุด
+st_total = SP รวม
+st_longest = รอบที่นานที่สุด
+st_done = งานสำเร็จ
+st_failed = งานล้มเหลว
+st_earned = เหรียญที่ได้
+st_ceiling = เหรียญให้เพดาน
+st_skins = เหรียญให้สกิน
+shop_owned = มีแล้ว
+epi_score = {0} SP
+record_marker = {0} SP
+
+# ачивки
+menu_ach = ความสำเร็จ
+ach_title = ความสำเร็จ {0}/{1}
+ach_unlocked = ความสำเร็จ: {0}
+ach_secret = ความสำเร็จลับ
+ach_first_day_name = วันแรกของการทำงาน
+ach_first_day_desc = จบรอบแรก
+ach_burnout_name = หมดไฟ
+ach_burnout_desc = ตายที่โดพามีน 95%
+ach_procrastinator_name = ผัดวันประกันพรุ่ง
+ach_procrastinator_desc = ล้มเหลว 5 ครั้งติดโดยไม่กระโดด
+ach_self_invest_name = ลงทุนในตัวเอง
+ach_self_invest_desc = ยกเพดาน 3 ครั้งในรอบเดียว
+ach_stability_name = ความมั่นคง
+ach_stability_desc = 3 รอบติดได้ SP เท่ากัน
+ach_eff_manager_name = ผู้จัดการมือโปร
+ach_eff_manager_desc = ซื้อผู้อำนวยการ
+ach_perfectionist_name = เพอร์เฟกชันนิสต์
+ach_perfectionist_desc = 50 งานติดโดยไม่พลาด
+ach_big_fish_name = ปลาใหญ่
+ach_big_fish_desc = ปิดงาน 8 SP
+ach_not_my_zone_name = ไม่ใช่หน้าที่ฉัน
+ach_not_my_zone_desc = ผ่านงานแขวน 20 งานในรอบเดียว
+ach_overtime_name = ทำงานล่วงเวลา
+ach_overtime_desc = วิ่งนานกว่า 2 นาที
+ach_impostor_name = อิมโพสเตอร์ซินโดรม
+ach_impostor_desc = ทำลายสถิติเกินมา 1 SP พอดี
+ach_rainy_day_name = เงินเก็บยามยาก
+ach_rainy_day_desc = ตายพร้อม 100+ ⦿ โดยไม่ยกเพดาน
+ach_time_lost_name = หมดเวลา
+ach_time_lost_desc = ชนเพดาน 10 ครั้ง
+ach_veteran_name = ทหารผ่านศึกออฟฟิศ
+ach_veteran_desc = เล่น 100 รอบ
+ach_all_skins_name = รอบรู้ทุกงาน
+ach_all_skins_desc = ซื้อสกินทั้งหมด
+ach_mother_teresa_name = แม่ชีเทเรซา
+ach_mother_teresa_desc = รับงานของคนอื่น
+ach_moneybags_name = เศรษฐี
+ach_moneybags_desc = สะสม 1000 เหรียญ
+ach_workaholic_name = บ้างาน
+ach_workaholic_desc = ปิดงานรวม 1000 SP
+ach_creative_name = คิดนอกกรอบ
+ach_creative_desc = ปิดงานที่ยืดได้
+ach_kairos_name = ไคโรส
+ach_kairos_desc = วิ่งผ่านงานที่ซ่อนอยู่
+
+# планёрка
+daily_name = ประชุมเช้า
+daily_task = ปิด {0} งาน → +{1} ⦿
+daily_tomorrow = ครั้งต่อไปพรุ่งนี้
+daily_done = ✓ ประชุมเช้าเสร็จ! +{0} ⦿
+notif_channel = ประชุมเช้า
+notif_channel_desc = เตือนทุกวันเวลา 9:30
+notif_title = ประชุมเช้า 9:30
+notif_text_0 = เป้าหมายวันนี้: ปิด {0} งาน รับโบนัส {1} ⦿
+notif_text_1 = อรุณสวัสดิ์! สปรินต์ไม่ปิดเอง: {0} งาน {1} ⦿
+notif_text_2 = ประชุม 5 นาที: {0} งาน แล้ว {1} ⦿ เป็นของคุณ
+st_daily = ประชุมเช้า
+epi_closed = ปิดแล้ว: {0} SP
+epi_earned = +{0} ⦿

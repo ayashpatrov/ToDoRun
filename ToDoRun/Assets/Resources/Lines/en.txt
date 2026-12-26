@@ -1,0 +1,91 @@
+# Ironic lines. [event_key], then one line per row.
+# No section or lines — nothing is shown for that event.
+
+[task_boring]
+Boring.
+Is that all?
+Routine.
+This again.
+Could do it with my eyes closed.
+
+[task_hard]
+More.
+Now that's something.
+Yes!
+I'm alive!
+I want more.
+
+[fail]
+It happens.
+No big deal.
+You'll make it. Probably.
+I'll start tomorrow.
+It's not me, it's the circumstances.
+From Monday.
+Experience is also a result.
+
+[overheat]
+You can't jump higher than your head.
+Careful, ceiling.
+Too good to jump.
+Not now.
+
+[overheat_fail]
+Sometimes it's better not to.
+At least alive.
+Saved myself.
+Strategic refusal.
+
+[ceiling_raise]
+Bought myself some time.
+Money talks.
+I can breathe again.
+Investing in myself.
+
+[hanging_pass]
+Not yours, don't touch.
+Not my area of responsibility.
+Pass.
+Let someone else.
+
+[low_window]
+Getting a bit cramped.
+The walls are closing in.
+Not much room left.
+Maybe this is fine.
+
+[max_dopamine]
+Now this is life!
+I'm at my peak!
+I can do anything!
+
+[epitaph_window]
+He could have, but his window of opportunity closed.
+Meant well.
+Kept putting it off.
+Was a good employee.
+Almost made it.
+
+[epitaph_ceiling]
+Wanted too much. Too late.
+Jumped higher than his head.
+Burned out at work.
+Dreamed of more. Hit the ceiling.
+
+[skin_buy]
+Now you look successful.
+New look, same tasks.
+Dress for the job you want.
+
+[task_shrink]
+Scope reduced. So were expectations.
+Let's make it smaller. And cheaper.
+Scope cut.
+Can't cope? The task was too big anyway.
+MVP. Very M. Very V.
+
+[pass_record]
+Here lies your best SP count.
+You've been here before. And died.
+Past you didn't make it. Let's see about this one.
+A record is just where you gave up.

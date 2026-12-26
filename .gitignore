@@ -1,0 +1,49 @@
+# --- Unity: генерируемое ---
+/ToDoRun/[Ll]ibrary/
+/ToDoRun/[Tt]emp/
+/ToDoRun/[Oo]bj/
+/ToDoRun/[Bb]uild/
+/ToDoRun/[Bb]uilds/
+/ToDoRun/[Ll]ogs/
+/ToDoRun/[Uu]ser[Ss]ettings/
+/ToDoRun/[Mm]emoryCaptures/
+/ToDoRun/[Rr]ecordings/
+/ToDoRun/.utmp/
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+*_BurstDebugInformation_DoNotShip/
+
+# --- Сборки и скачанное ---
+/Builds/
+/_dl/
+*.apk
+*.aab
+*.unitypackage
+
+# --- Логи ---
+*.log
+
+# --- IDE (csproj/sln генерирует Unity) ---
+.vs/
+.idea/
+.vscode/
+.gradle/
+/ToDoRun/*.csproj
+/ToDoRun/*.sln
+/ToDoRun/*.slnx
+*.user
+*.suo
+*.pidb
+*.booproj
+
+# --- Python ---
+__pycache__/
+*.pyc
+
+# --- Ключи подписи ---
+*.keystore
+*.jks
+
+# --- ОС ---
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
