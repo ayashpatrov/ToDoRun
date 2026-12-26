@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace ToDoRun
 {
-    public enum DeathCause { None, Window, Ceiling }
-    public enum DeathPhase { None, Hit, Fall, Descend, Done }
+    public enum DeathCause { None, Window, Ceiling, Finish }
+    public enum DeathPhase { None, Hit, Fall, Descend, Done, Finish, FinishDone }
 
     /// <summary>
     /// Детерминированная симуляция забега: персонаж, задачи, потолок, монетки.
@@ -25,7 +25,7 @@ namespace ToDoRun
 
         public int score, tasksDone, tasksFailed, maxTask, coinsRun;
         public float time, peakV;
-        public int raises;
+        public int raises, streak;
         public bool alive, overheated, reachedMax, idle = true;
 
         public DeathCause cause;
@@ -34,16 +34,20 @@ namespace ToDoRun
 
         public readonly List<Obstacle> obstacles = new List<Obstacle>();
         public readonly List<Coin> coins = new List<Coin>();
+        public readonly List<Person> people = new List<Person>();
+        public int peopleHit;
         public readonly Generator gen;
 
         public float viewLeft, viewRight;
 
-        public event Action OnJump, OnLand, OnRaise, OnMaxDopamine, OnDeathFinished;
+        public event Action OnJump, OnLand, OnRaise, OnMaxDopamine, OnDeathFinished, OnFinish;
+        public event Action<int> OnStreak;             // серия без провала кратна streakLength; int — премия
         public event Action<Obstacle, float> OnSuccess;
         public event Action<Obstacle, bool> OnFail;     // потолок опустился; bool: был ли перегрев до провала
         public event Action<Obstacle> OnGrey, OnObstacleAdded, OnObstacleRemoved, OnFailHit;
         public event Action<Obstacle, int> OnShrink;   // задача укорочена; int — прежняя длина
         public event Action OnShrinkDone;
+        public event Action<Person> OnPersonAdded, OnPersonRemoved, OnPersonHit, OnPersonPassed;
         public event Action<Coin> OnCoinAdded, OnCoinTaken, OnCoinRemoved;
         public event Action<bool> OnOverheat;
         public event Action<DeathCause> OnDeath;
@@ -81,6 +85,8 @@ namespace ToDoRun
             obstacles.Clear();
             foreach (var c in coins) OnCoinRemoved?.Invoke(c);
             coins.Clear();
+            foreach (var p in people) OnPersonRemoved?.Invoke(p);
+            people.Clear();
         }
 
         public void SetIdle()
@@ -108,7 +114,7 @@ namespace ToDoRun
             pendingDrops = 0;
             score = tasksDone = tasksFailed = maxTask = coinsRun = 0;
             time = 0; peakV = v0;
-            raises = 0;
+            raises = 0; streak = 0; peopleHit = 0;
             overheated = false; reachedMax = false;
             cause = DeathCause.None;
             phase = DeathPhase.None;
@@ -119,6 +125,12 @@ namespace ToDoRun
         {
             obstacles.Add(o);
             OnObstacleAdded?.Invoke(o);
+        }
+
+        public void AddPerson(Person p)
+        {
+            people.Add(p);
+            OnPersonAdded?.Invoke(p);
         }
 
         public void AddCoin(float x, float y)
@@ -212,6 +224,23 @@ namespace ToDoRun
                 }
             }
 
+            float pw = B.peopleWidth * 0.5f;
+            foreach (var p in people)
+            {
+                if (p.passed) continue;
+                float x = p.X(px);
+                if (!p.touched && l < x + pw && r > x - pw && b < B.peopleHeight)
+                {
+                    p.touched = true;
+                    if (invuln <= 0) HitPerson(p);
+                }
+                if (l > x + pw)
+                {
+                    p.passed = true;
+                    if (!p.touched) OnPersonPassed?.Invoke(p);
+                }
+            }
+
             float cs = B.coinSize * 0.5f;
             foreach (var c in coins)
             {
@@ -224,6 +253,8 @@ namespace ToDoRun
                 }
             }
 
+            if (B.finishTime > 0 && time >= B.finishTime && grounded && pendingDrops == 0) { Finish(); return; }
+
             CheckOverheat();
 
             gen.Fill(viewRight + B.spawnAheadScreens * (viewRight - viewLeft));
@@ -235,6 +266,14 @@ namespace ToDoRun
                 {
                     OnObstacleRemoved?.Invoke(o);
                     obstacles.RemoveAt(i);
+                }
+            }
+            for (int i = people.Count - 1; i >= 0; i--)
+            {
+                if (people[i].X(px) < viewLeft - 3f)
+                {
+                    OnPersonRemoved?.Invoke(people[i]);
+                    people.RemoveAt(i);
                 }
             }
             for (int i = coins.Count - 1; i >= 0; i--)
@@ -257,6 +296,18 @@ namespace ToDoRun
             }
         }
 
+        /// <summary>Игра пройдена: персонаж останавливается, все задачи на трассе закрыты.</summary>
+        void Finish()
+        {
+            alive = false;
+            cause = DeathCause.Finish;
+            phase = DeathPhase.Finish;
+            phaseT = 0;
+            if (overheated) { overheated = false; OnOverheat?.Invoke(false); }
+            foreach (var o in obstacles) if (o.state == ObState.Pending) o.state = ObState.Done;
+            OnFinish?.Invoke();
+        }
+
         void Success(Obstacle o)
         {
             o.state = ObState.Done;
@@ -267,6 +318,12 @@ namespace ToDoRun
             v = Mathf.Min(vMax, v + gain);
             peakV = Mathf.Max(peakV, v);
             OnSuccess?.Invoke(o, gain);
+            streak++;
+            if (B.streakLength > 0 && streak % B.streakLength == 0)
+            {
+                coinsRun += B.streakReward;
+                OnStreak?.Invoke(B.streakReward);
+            }
             if (!reachedMax && v >= vMax - 1e-3f)
             {
                 reachedMax = true;
@@ -281,6 +338,7 @@ namespace ToDoRun
             lastFailWasOh = wasOh;
             o.state = ObState.Failed;
             tasksFailed++;
+            streak = 0;
             v = Mathf.Max(v0, v - B.failSpeedPenalty);
             invuln = B.invulnTime;
             stumble = B.stumbleTime;
@@ -288,6 +346,19 @@ namespace ToDoRun
             OnFailHit?.Invoke(o);
             ShrinkAhead();
             if (grounded) ApplyDrops(o, wasOh);
+        }
+
+        /// <summary>
+        /// Столкнулся с человеком: дофамин падает (Департамент — в ноль), потолок и серия не меняются.
+        /// В перегреве это заодно и остужает.
+        /// </summary>
+        void HitPerson(Person p)
+        {
+            peopleHit++;
+            v = p.kind == PersonKind.Dept ? v0 : v0 + (v - v0) * (1f - B.peopleDopamineLoss);
+            stumble = B.stumbleTime;
+            OnPersonHit?.Invoke(p);
+            ShrinkAhead();
         }
 
         Obstacle lastFailed;
@@ -401,6 +472,13 @@ namespace ToDoRun
             phaseT += dt;
             switch (phase)
             {
+                case DeathPhase.Finish:
+                    if (phaseT >= B.finishPause)
+                    {
+                        phase = DeathPhase.FinishDone;
+                        OnDeathFinished?.Invoke();
+                    }
+                    break;
                 case DeathPhase.Hit:
                     deathCeilY = CeilY;
                     if (phaseT >= B.deathHitFreeze) { phase = DeathPhase.Fall; phaseT = 0; }

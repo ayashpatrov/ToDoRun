@@ -9,6 +9,8 @@ This again.
 Could do it with my eyes closed.
 
 [task_hard]
+Pushed it, closed it.
+Laser focus.
 More.
 Now that's something.
 Yes!
@@ -16,6 +18,9 @@ I'm alive!
 I want more.
 
 [fail]
+Raised a flag.
+Let's take it to the retro.
+Needs escalation.
 It happens.
 No big deal.
 You'll make it. Probably.
@@ -43,12 +48,23 @@ I can breathe again.
 Investing in myself.
 
 [hanging_pass]
+Reassigned to a colleague.
 Not yours, don't touch.
 Not my area of responsibility.
 Pass.
 Let someone else.
 
+[retract_pass]
+On hold!
+
+[bonus]
+Bonus! +{0} ⦿
+Business is happy. +{0} ⦿
+Keep it up, team! +{0} ⦿
+
 [low_window]
+I'll squeeze a call into your calendar.
+Team, we need to speed up.
 Getting a bit cramped.
 The walls are closing in.
 Not much room left.
@@ -60,6 +76,7 @@ I'm at my peak!
 I can do anything!
 
 [epitaph_window]
+Sprint capacity is unlimited. Yours is not.
 He could have, but his window of opportunity closed.
 Meant well.
 Kept putting it off.
@@ -89,3 +106,35 @@ Here lies your best SP count.
 You've been here before. And died.
 Past you didn't make it. Let's see about this one.
 A record is just where you gave up.
+
+[person_pass]
+I'm on a call.
+DM me.
+Let's do it after lunch.
+File a ticket.
+
+[hit_manager]
+Got a minute?
+So, how are the deadlines?
+When will it be done?
+
+[hit_product]
+Just one tiny change.
+How about one more feature?
+It's just a button.
+
+[hit_business]
+We needed it yesterday.
+Why is it so expensive?
+Business is waiting.
+
+[hit_director]
+Step into my office.
+What do you even do here?
+We're a family here.
+
+[hit_dept]
+Competency matrix not filled in.
+You failed the assessment.
+Your assessment is scheduled.
+Where is your growth plan?

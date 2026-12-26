@@ -43,6 +43,8 @@ namespace ToDoRun
             new Def("workaholic"),
             new Def("creative"),
             new Def("kairos", true),
+            new Def("assessment"),
+            new Def("the_end", true),
         };
 
         public static event Action<Def> OnUnlocked;
@@ -88,6 +90,9 @@ namespace ToDoRun
                 if (sim.grounded) { if (++groundFailStreak >= 5) Unlock("procrastinator"); }
                 else groundFailStreak = 0;
             };
+            sim.OnPersonHit += p => { if (p.kind == PersonKind.Dept) Unlock("assessment"); };
+            sim.OnStreak += n => CheckWallet();
+            sim.OnFinish += () => { Unlock("first_day"); Unlock("the_end"); };
             sim.OnRaise += () => { if (sim.raises >= 3) Unlock("self_invest"); };
             sim.OnCoinTaken += c => CheckWallet();
             sim.OnDeath += cause =>

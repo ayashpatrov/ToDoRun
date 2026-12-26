@@ -24,9 +24,12 @@ namespace ToDoRun
         int played;
         float targetX = float.NaN;
         Obstacle targetOb;
+        Person targetPerson;
+        float personX;
+        int peopleHits;
         readonly System.Random rng = new System.Random(1);
         readonly StringBuilder report = new StringBuilder();
-        int sumScore, sumTasks, sumCoins, ceilingDeaths, raisesUsed;
+        int sumScore, sumTasks, sumCoins, ceilingDeaths, raisesUsed, finishes;
         float sumTime;
 
         public static DebugBot FromArgs()
@@ -76,16 +79,30 @@ namespace ToDoRun
                 if (o.state != ObState.Pending || o.End < sim.px - hw) continue;
                 if (next == null || o.x < next.x) next = o;
             }
+            // человек навстречу раньше ближайшей задачи — перепрыгиваем его
+            Person who = null;
+            foreach (var p in sim.people)
+                if (!p.passed && !p.touched && (who == null || p.meet < who.meet)) who = p;
+            if (who != null && (next == null || who.meet < next.x))
+            {
+                if (targetPerson != who)
+                {
+                    targetPerson = who;
+                    targetOb = null;
+                    personX = who.meet - JumpMath.MidOffset(sim.v) + Gauss() * sigma * sim.v;
+                }
+                if (sim.px >= personX) { sim.PressJump(); personX = float.MaxValue; }
+                return;
+            }
             if (next == null) return;
             if (next.type == ObType.Hanging) return;
             int cap = JumpMath.Lcap(sim.v);
             if (next.type == ObType.Retract && next.len > cap) return;
-            if (next.type == ObType.Growing && !next.growLocked) { targetOb = null; return; }
 
             if (targetOb != next)
             {
                 targetOb = next;
-                float xtMid = next.x + next.len * 0.5f - JumpMath.MidOffset(sim.v);
+                float xtMid = next.x + next.lenMax * 0.5f - JumpMath.MidOffset(sim.v);
                 targetX = xtMid + Gauss() * sigma * sim.v;
             }
             if (sim.px >= targetX) { sim.PressJump(); targetOb = null; targetX = float.MaxValue; }
@@ -96,11 +113,13 @@ namespace ToDoRun
             if (!enabled || runs <= 0) return false;
             played++;
             sumScore += sim.score; sumTasks += sim.tasksDone; sumCoins += sim.coinsRun; sumTime += sim.time;
+            peopleHits += sim.peopleHit;
             if (sim.cause == DeathCause.Ceiling) ceilingDeaths++;
-            report.AppendLine($"[BOT] run {played}: score={sim.score} tasks={sim.tasksDone} failed={sim.tasksFailed} time={sim.time:F1}s coins={sim.coinsRun} peak={sim.DopamineOf(sim.peakV) * 100:F0}% maxTask={sim.maxTask} cause={sim.cause} raises={sim.raises}");
+            if (sim.cause == DeathCause.Finish) finishes++;
+            report.AppendLine($"[BOT] run {played}: score={sim.score} tasks={sim.tasksDone} failed={sim.tasksFailed} time={sim.time:F1}s coins={sim.coinsRun} peak={sim.DopamineOf(sim.peakV) * 100:F0}% maxTask={sim.maxTask} people={sim.peopleHit} cause={sim.cause} raises={sim.raises}");
             if (played >= runs)
             {
-                report.AppendLine($"[BOT] SUMMARY sigma={sigma} runs={played} avgScore={sumScore / (float)played:F1} avgTasks={sumTasks / (float)played:F1} avgTime={sumTime / played:F1}s avgCoins={sumCoins / (float)played:F2} ceilingDeaths={ceilingDeaths} raises={raisesUsed}");
+                report.AppendLine($"[BOT] SUMMARY sigma={sigma} runs={played} avgScore={sumScore / (float)played:F1} avgTasks={sumTasks / (float)played:F1} avgTime={sumTime / played:F1}s avgCoins={sumCoins / (float)played:F2} ceilingDeaths={ceilingDeaths} raises={raisesUsed} finishes={finishes} avgPeopleHit={peopleHits / (float)played:F1}");
                 Debug.Log(report.ToString());
                 Application.Quit();
                 return false;

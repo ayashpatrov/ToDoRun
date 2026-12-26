@@ -1,6 +1,6 @@
 # ไทย (машинный перевод автора, перед релизом показать носителю языка)
 lang_name = ไทย
-title = ToDoRun
+title = Everlasting\nSprint
 subtitle = วิ่ง ทำ อย่าคิด
 
 menu_new = เกมใหม่
@@ -69,7 +69,7 @@ skin_investor_desc = สำเร็จอย่างสำเร็จ
 
 opt_credits = ผู้สร้าง
 credits_title = ผู้สร้าง
-credits_body = ToDoRun\n\nคิดโดยมนุษย์ โค้ด ภาพ เสียง ดนตรี และสมดุลเกม ทำร่วมกับ Claude (Anthropic)\n\nฟอนต์: GNU Unifont 17.0.05. Copyright © 1998–2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller, Johnnie Weaver, David Corbett, Ælla Chiana Moskopp, Rebecca Bettencourt, Ho-Seok Ee, et al. License: SIL Open Font License 1.1 (scripts.sil.org/OFL) and GNU GPL 2+ with the GNU Font Embedding Exception. unifoundry.com/unifont\n\nเอนจิน: Unity
+credits_body = Everlasting Sprint\n\nคิดโดยมนุษย์ โค้ด ภาพ เสียง ดนตรี และสมดุลเกม ทำร่วมกับ Claude (Anthropic)\n\nฟอนต์: GNU Unifont 17.0.05. Copyright © 1998–2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller, Johnnie Weaver, David Corbett, Ælla Chiana Moskopp, Rebecca Bettencourt, Ho-Seok Ee, et al. License: SIL Open Font License 1.1 (scripts.sil.org/OFL) and GNU GPL 2+ with the GNU Font Embedding Exception. unifoundry.com/unifont\n\nเอนจิน: Unity
 epi_best = สถิติ: {0} SP
 st_games = รอบ
 st_best = SP สูงสุด
@@ -144,3 +144,21 @@ notif_text_2 = ประชุม 5 นาที: {0} งาน แล้ว {1}
 st_daily = ประชุมเช้า
 epi_closed = ปิดแล้ว: {0} SP
 epi_earned = +{0} ⦿
+
+# финал
+ach_the_end_name = ทุกอย่างมีจุดจบ
+ach_the_end_desc = ปิดสปรินต์ที่ไม่มีวันจบ
+fin_title = คุณทำสำเร็จแล้ว
+fin_sub = ปิดสปรินต์แล้ว หยุดพักได้
+fin_again = สปรินต์ใหม่
+
+# люди навстречу
+who_manager = เมเนเจอร์
+who_product = โปรดักต์
+who_business = ฝ่ายธุรกิจ
+who_director = ผู้อำนวยการ
+who_dept = DPCD
+t_people = อย่าให้ใครจับได้ กระโดดข้ามไป
+t_dept = DPCD! โดนจับแล้วโดพามีนเหลือศูนย์
+ach_assessment_name = ประเมินนอกรอบ
+ach_assessment_desc = โดนฝ่ายพัฒนาสมรรถนะ\nส่วนบุคคล (DPCD) จับได้

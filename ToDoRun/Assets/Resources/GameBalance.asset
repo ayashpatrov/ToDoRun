@@ -41,8 +41,16 @@ MonoBehaviour:
   retractDownMin: 0.8
   retractDownMargin: 0.25
   retractOverCap: 3
-  growInterval: 0.8
-  growLockDistance: 3
+  growStartDistance: 2
+  unlockPeople: 35
+  unlockDept: 70
+  peopleChance: 0.15
+  peopleMinTasks: 5
+  peopleDopamineLoss: 0.5
+  peopleWalkRatio: 0.2
+  peopleWalkFrom: 12
+  peopleWidth: 0.7
+  peopleHeight: 0.9
   atCapChance: 0.35
   atCapGuarantee: 4
   spawnAheadScreens: 1.5
@@ -66,6 +74,10 @@ MonoBehaviour:
   coinChanceNearCap: 0.2
   coinChanceHanging: 0.4
   coinSize: 0.6
+  streakLength: 15
+  streakReward: 2
+  finishTime: 300
+  finishPause: 2
   raiseBasePrice: 10
   raisePriceMultiplier: 2
   lineCooldown: 8

@@ -23,6 +23,8 @@ namespace ToDoRun
         readonly Dictionary<Coin, SpriteRenderer> coinViews = new Dictionary<Coin, SpriteRenderer>();
         readonly Stack<ObView> obPool = new Stack<ObView>();
         readonly Stack<SpriteRenderer> coinPool = new Stack<SpriteRenderer>();
+        readonly Dictionary<Person, SpriteRenderer> personViews = new Dictionary<Person, SpriteRenderer>();
+        readonly Stack<SpriteRenderer> personPool = new Stack<SpriteRenderer>();
         Fx fx;
         SkinDef skin;
 
@@ -88,6 +90,21 @@ namespace ToDoRun
             sim.OnObstacleRemoved += RemoveOb;
             sim.OnCoinAdded += AddCoin;
             sim.OnCoinRemoved += RemoveCoin;
+            sim.OnPersonAdded += p =>
+            {
+                var sr = personPool.Count > 0 ? personPool.Pop() : MakeSR("Person", "char_npc_manager_0", OrdPlayer - 1, true, SpriteDrawMode.Simple);
+                sr.gameObject.SetActive(true);
+                personViews[p] = sr;
+            };
+            sim.OnPersonRemoved += p =>
+            {
+                if (!personViews.TryGetValue(p, out var sr)) return;
+                personViews.Remove(p);
+                sr.gameObject.SetActive(false);
+                personPool.Push(sr);
+            };
+            sim.OnPersonHit += p =>   // дофамин вылетает розовыми брызгами
+                fx.Burst(new Vector2(sim.px, sim.py + 0.6f), new Color(1f, 0.35f, 0.75f), p.kind == PersonKind.Dept ? 40 : 16, 5f, true);
             sim.OnCoinTaken += c =>
             {
                 fx.Burst(new Vector2(c.x, c.y), new Color(1f, 0.85f, 0.25f), 10, 4f, true);
@@ -112,6 +129,9 @@ namespace ToDoRun
         }
 
         public void SetSkin(string id) { skin = Skins.Get(id); }
+
+        static readonly string[] PersonSprites =
+            { "char_npc_manager_", "char_npc_product_", "char_npc_business_", "char_npc_director_", "char_npc_dept_" };
 
         SpriteRenderer recordTomb;
 
@@ -283,6 +303,14 @@ namespace ToDoRun
             UpdatePlayer(dt);
             UpdateObstacles(dt);
 
+            foreach (var kv in personViews)
+            {
+                float x = kv.Key.X(sim.px);
+                int step = JumpMath.Mod(x, 0.8f) < 0.4f ? 0 : 1;      // шаг привязан к пройденному пути
+                kv.Value.sprite = Art.Sprite(PersonSprites[(int)kv.Key.kind] + step);
+                kv.Value.transform.position = new Vector3(Mathf.Round(x * PPU) / PPU, 0f, 0f);
+            }
+
             int cf = (int)(animT * 8f) % 4;
             foreach (var kv in coinViews) kv.Value.sprite = coinFrames[cf];
 
@@ -382,6 +410,7 @@ namespace ToDoRun
             else if (!sim.alive)
             {
                 if (sim.cause == DeathCause.Ceiling) s = skin.dead;
+                else if (sim.cause == DeathCause.Finish) s = skin.run[1];   // наконец-то стоит
                 else s = skin.run[(int)(animT * 8f) % 4];
             }
             else if (sim.stumble > 0) s = skin.stumble;

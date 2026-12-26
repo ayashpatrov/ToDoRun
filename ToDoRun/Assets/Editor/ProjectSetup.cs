@@ -15,6 +15,10 @@ namespace ToDoRun.EditorTools
     /// </summary>
     public static class ProjectSetup
     {
+        // Версия игры. AndroidVersionCode увеличивать на 1 перед КАЖДОЙ загрузкой в Google Play.
+        const string Version = "1.0.0";
+        const int AndroidVersionCode = 1;
+
         const string ScenePath = "Assets/Scenes/Main.unity";
         const string BalancePath = "Assets/Resources/GameBalance.asset";
         const string IconPath = "Assets/Art/icon_app.png";
@@ -38,13 +42,13 @@ namespace ToDoRun.EditorTools
                 AssetDatabase.CreateAsset(b, BalancePath);
             }
 
-            PlayerSettings.companyName = "ToDoRun";
-            PlayerSettings.productName = "ToDoRun";
-            PlayerSettings.bundleVersion = "1.0.0";
-            PlayerSettings.Android.bundleVersionCode = 1;
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.todorun.game");
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.todorun.game");
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.todorun.game");
+            PlayerSettings.companyName = "Everlasting Sprint";
+            PlayerSettings.productName = "Everlasting Sprint";
+            PlayerSettings.bundleVersion = Version;
+            PlayerSettings.Android.bundleVersionCode = AndroidVersionCode;
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.everlastingsprint.game");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.everlastingsprint.game");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.everlastingsprint.game");
 
             // ориентация: только альбомная, в обе стороны
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
@@ -98,17 +102,54 @@ namespace ToDoRun.EditorTools
         }
 
         [MenuItem("ToDoRun/Build/Windows")]
-        public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Builds/Windows/ToDoRun.exe");
+        public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Builds/Windows/EverlastingSprint.exe");
 
         [MenuItem("ToDoRun/Build/Android")]
-        public static void BuildAndroid() => Build(BuildTarget.Android, "Builds/Android/ToDoRun.apk");
+        public static void BuildAndroid() => Build(BuildTarget.Android, "Builds/Android/EverlastingSprint.apk");
+
+        /// <summary>
+        /// .aab для Google Play, подписанный ключом загрузки. Только из build.ps1 -Targets AAB:
+        /// путь к ключу и пароль приходят через переменные окружения и в проект не сохраняются.
+        /// </summary>
+        public static void BuildAAB()
+        {
+            string keystore = Environment.GetEnvironmentVariable("TODORUN_KEYSTORE");
+            string pass = Environment.GetEnvironmentVariable("TODORUN_KEYSTORE_PASS");
+            if (string.IsNullOrEmpty(keystore) || string.IsNullOrEmpty(pass) || !File.Exists(keystore))
+            {
+                Debug.LogError("[ToDoRun] Нет ключа подписи. Собирайте через build.cmd -Targets AAB");
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+                return;
+            }
+            Build(BuildTarget.Android, "Builds/Android/EverlastingSprint.aab", () =>
+            {
+                EditorUserBuildSettings.buildAppBundle = true;
+                PlayerSettings.Android.useCustomKeystore = true;
+                PlayerSettings.Android.keystoreName = keystore;
+                PlayerSettings.Android.keystorePass = pass;
+                PlayerSettings.Android.keyaliasName = "upload";
+                PlayerSettings.Android.keyaliasPass = pass;
+            });
+        }
+
+        static void ResetAndroidSigning()
+        {
+            EditorUserBuildSettings.buildAppBundle = false;
+            PlayerSettings.Android.useCustomKeystore = false;
+            PlayerSettings.Android.keystoreName = "";
+            PlayerSettings.Android.keystorePass = "";
+            PlayerSettings.Android.keyaliasName = "";
+            PlayerSettings.Android.keyaliasPass = "";
+        }
 
         [MenuItem("ToDoRun/Build/WebGL")]
         public static void BuildWebGL() => Build(BuildTarget.WebGL, "Builds/WebGL");
 
-        static void Build(BuildTarget target, string relPath)
+        static void Build(BuildTarget target, string relPath, Action configure = null)
         {
             Setup();
+            ResetAndroidSigning();
+            configure?.Invoke();
             string root = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ".."));
             string path = Path.Combine(root, relPath);
             Directory.CreateDirectory(target == BuildTarget.WebGL ? path : Path.GetDirectoryName(path));
@@ -121,7 +162,13 @@ namespace ToDoRun.EditorTools
                 targetGroup = BuildPipeline.GetBuildTargetGroup(target),
                 options = BuildOptions.None,
             };
-            var report = BuildPipeline.BuildPlayer(opts);
+            BuildReport report;
+            try { report = BuildPipeline.BuildPlayer(opts); }
+            finally
+            {
+                ResetAndroidSigning();
+                AssetDatabase.SaveAssets();
+            }
             var sum = report.summary;
             Debug.Log($"[ToDoRun] Build {target}: {sum.result}, {sum.totalSize / 1024 / 1024} MB, {sum.totalErrors} errors -> {path}");
             if (Application.isBatchMode) EditorApplication.Exit(sum.result == BuildResult.Succeeded ? 0 : 1);

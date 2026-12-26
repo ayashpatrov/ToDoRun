@@ -107,6 +107,7 @@ namespace ToDoRun
             {
                 audioMgr.Play("tick", 0.5f);
                 if (o.type == ObType.Hanging) TryLine("hanging_pass");
+                else if (o.type == ObType.Retract && o.ranOver) TryLine("retract_pass");
                 else
                 {
                     int cap = Mathf.Max(1, JumpMath.Lcap(Sim.v));
@@ -158,6 +159,30 @@ namespace ToDoRun
                 TryLine("ceiling_raise", true);
                 UpdateMusicLayers();
             };
+            Sim.OnPersonHit += p =>
+            {
+                bool dept = p.kind == PersonKind.Dept;
+                audioMgr.Play("fail", 0.8f, dept ? 0.6f : 0.8f);
+                if (dept) audioMgr.Play("boom", 0.6f);
+                Haptics.Vibrate(B.failVibrateMs);
+                TryLine("hit_" + p.kind.ToString().ToLowerInvariant(), true);
+            };
+            Sim.OnPersonPassed += p => TryLine("person_pass");
+            Sim.OnStreak += reward =>
+            {
+                audioMgr.Play("coin", 0.9f, 1.2f);
+                Save.D.coins += reward;
+                Save.D.coinsEarned += reward;
+                var line = Lines.Get("bonus") ?? "+{0} ⦿";
+                UI.FloatLine(line.Replace("{0}", reward.ToString()), new Vector3(Sim.px, Sim.py + 1.6f, 0));
+                lineCooldown = B.lineCooldown;
+            };
+            Sim.OnFinish += () =>
+            {
+                state = State.Dying;
+                audioMgr.Play("raise", 1f);
+                audioMgr.StopMusic();
+            };
             Sim.OnDeath += cause =>
             {
                 state = State.Dying;
@@ -179,6 +204,7 @@ namespace ToDoRun
                     if (more) NewGame(); else ToMenu();
                     return;
                 }
+                if (Sim.cause == DeathCause.Finish) { ShowFinal(); return; }
                 audioMgr.Play("gameover", 0.8f);
                 ShowEpitaph();
             };
@@ -407,6 +433,7 @@ namespace ToDoRun
                     }
                 }
                 AnnounceObstacles();
+                AnnouncePeople();
             }
 
             World.Tick(dt);
@@ -472,6 +499,16 @@ namespace ToDoRun
                 o.announced = true;
                 if (o.type == ObType.Hanging) Tutorial("t_hanging");
                 else if (o.type == ObType.Retract) Tutorial("t_retract");
+            }
+        }
+
+        void AnnouncePeople()
+        {
+            foreach (var p in Sim.people)
+            {
+                if (p.announced || p.X(Sim.px) > Sim.viewRight - 1f) continue;
+                p.announced = true;
+                Tutorial(p.kind == PersonKind.Dept ? "t_dept" : "t_people");
             }
         }
 
@@ -543,6 +580,15 @@ namespace ToDoRun
             Ads.Service.OnRunFinished(d.games);
             Achievements.RunFinished(Sim.score);
             Save.Write();
+        }
+
+        void ShowFinal()
+        {
+            bool record = Sim.score > Save.D.bestScore;
+            FinalizeRun();
+            state = State.Epitaph;
+            UI.ShowFinal(Loc.F("epi_closed", Sim.score) + (record ? "\n" + Loc.T("epi_record") : ""),
+                Loc.F("epi_earned", Sim.coinsRun + (Daily.CompletedThisRun ? Daily.Reward : 0)));
         }
 
         void ShowEpitaph()
@@ -655,6 +701,13 @@ namespace ToDoRun
                     runFinalized = true;
                     ShowEpitaph();
                     break;
+                case "people": B.unlockPeople = 0; B.unlockDept = 0; B.peopleMinTasks = 1; B.peopleChance = 1f; NewGame(); break;
+                case "dept": // Департамент на высоком дофамине, без прыжка — столкновение
+                    B.firstObstacleDistance = 40f; NewGame(); Sim.v = Sim.vMax * 0.95f;
+                    Sim.AddPerson(new Person { kind = PersonKind.Dept, meet = 30f });
+                    break;
+                case "grow": B.unlockGrowing = 0; B.weightNormal = 0; NewGame(); Sim.v = Sim.vMax * 0.9f; break;
+                case "final": B.finishTime = 1.5f; NewGame(); break;
                 case "dialog":
                     NewGame();
                     state = State.Dialog;

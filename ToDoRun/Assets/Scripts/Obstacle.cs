@@ -26,7 +26,7 @@ namespace ToDoRun
 
         // растущий
         public bool growStarted, growLocked;
-        public float growTimer;
+        public float growTimer, growStep;
 
         public float End => x + len;
         public bool IsGround => type != ObType.Hanging;
@@ -67,16 +67,24 @@ namespace ToDoRun
             }
             else if (type == ObType.Growing)
             {
-                if (!growStarted && x < sim.viewRight) growStarted = true;
+                if (state != ObState.Pending) return;
+                float dist = x - (sim.px + hw);
+                if (!growStarted && dist < B.growStartDistance)
+                {
+                    // растёт перед самым носом: целиком — за время, пока игрок пробегает эти клетки.
+                    // Дальний край всегда впереди игрока, поэтому прыжок вплотную берёт блок и во время роста
+                    growStarted = true;
+                    growStep = Mathf.Max(0.01f, dist / Mathf.Max(0.1f, sim.v) / Mathf.Max(1, lenMax - len));
+                }
                 if (growStarted && !growLocked)
                 {
                     growTimer += dt;
-                    while (growTimer >= B.growInterval && len < lenMax)
+                    while (growTimer >= growStep && len < lenMax)
                     {
                         len++;
-                        growTimer -= B.growInterval;
+                        growTimer -= growStep;
                     }
-                    if (len >= lenMax || x - (sim.px + hw) < B.growLockDistance) growLocked = true;
+                    if (len >= lenMax) growLocked = true;
                 }
             }
         }
@@ -100,6 +108,22 @@ namespace ToDoRun
             }
             return l < x + len && r > x && b < y1 && t > y0;
         }
+    }
+
+    public enum PersonKind { Manager, Product, Business, Director, Dept }
+
+    /// <summary>
+    /// Человек навстречу (спека, 6.6). Его место — функция положения игрока, поэтому они всегда
+    /// встречаются ровно в точке meet, на любой скорости: проходимость гарантирует генератор.
+    /// </summary>
+    public class Person
+    {
+        public PersonKind kind;
+        public float meet;
+        public bool touched, passed, announced;
+
+        static GameBalance B => Balance.B;
+        public float X(float px) => meet + B.peopleWalkRatio * Mathf.Min(meet - px, B.peopleWalkFrom);
     }
 
     public class Coin

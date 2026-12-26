@@ -175,7 +175,7 @@ namespace ToDoRun
         public bool record;
     }
 
-    public enum UIScreen { None, Menu, Options, Stats, Shop, Hud, Pause, Dialog, Countdown, Epitaph, Credits, Achievements }
+    public enum UIScreen { None, Menu, Options, Stats, Shop, Hud, Pause, Dialog, Countdown, Epitaph, Credits, Achievements, Final }
 
     /// <summary>Все экраны игры (спека, раздел 9). Строится кодом, перестраивается при смене языка.</summary>
     public class UIRoot : MonoBehaviour
@@ -190,6 +190,7 @@ namespace ToDoRun
         UIScreen current = UIScreen.None;
 
         Text recordLabel;
+        readonly Text[] personLabels = new Text[4];
         float recordX = -1;
         Text menuWallet, hudScore, hudCoins, priceTag, countdownText, dialogText, dialogYesLabel, toastText, floatText;
         Image toastBg, barFill, barOver, barMarker, priceBg;
@@ -277,6 +278,7 @@ namespace ToDoRun
             BuildDialog();
             BuildCountdown();
             BuildEpitaph();
+            BuildFinal();
             BuildOverlay();
             BuildAchBanner();
         }
@@ -313,9 +315,9 @@ namespace ToDoRun
             var s = Screen(UIScreen.Menu).transform;
             // слева — название (под ним бежит персонаж в текущем скине), справа — кнопки
             var title = UIKit.Txt(s, "title", Loc.T("title"), UIKit.F32, TextAnchor.UpperLeft, UIKit.Cream, false, true);
-            title.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -36), new Vector2(190, 32));
+            title.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -34), new Vector2(190, 64));
             var sub = UIKit.Txt(s, "subtitle", Loc.T("subtitle"), UIKit.F16, TextAnchor.UpperLeft, UIKit.Dim, true, true);
-            sub.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -72), new Vector2(180, 32));
+            sub.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -100), new Vector2(180, 32));
 
             // стикер планёрки в левом верхнем углу: прогресс дня, тап — сразу в забег
             dailyBtn = UIKit.Rect(s, "daily").Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(6, -4), new Vector2(150, 26));
@@ -444,11 +446,14 @@ namespace ToDoRun
             achNames = new Text[all.Length];
             achDescs = new Text[all.Length];
             achChecks = new Image[all.Length];
-            const float RowH = 38;
+            const float RowH = 38, LineH = 16;
+            float rowY = 0;
             for (int i = 0; i < all.Length; i++)
             {
                 // ачивка как задача: чекбокс, название (жирное), описание — один размер шрифта
-                var row = UIKit.Rect(achContent, "a" + i).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -i * RowH), new Vector2(284, RowH));
+                var row = UIKit.Rect(achContent, "a" + i).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -rowY), new Vector2(284, RowH));
+                int extra = all[i].hidden ? 0 : all[i].Desc.Split('\n').Length - 1;   // длинное описание — в две строки
+                rowY += RowH + extra * LineH;
                 achChecks[i] = UIKit.Img(row, "chk", "chk_empty", Color.white);
                 achChecks[i].rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(2, -2), new Vector2(16, 16));
                 achNames[i] = UIKit.Txt(row, "name", "", UIKit.F16, TextAnchor.UpperLeft, UIKit.Cream, false);
@@ -457,9 +462,9 @@ namespace ToDoRun
                 bold.effectDistance = new Vector2(1, 0);
                 bold.useGraphicAlpha = true;
                 achDescs[i] = UIKit.Txt(row, "desc", "", UIKit.F16, TextAnchor.UpperLeft, UIKit.Dim, false);
-                achDescs[i].rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -19), new Vector2(262, 16));
+                achDescs[i].rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -19), new Vector2(262, LineH * (1 + extra)));
             }
-            achContent.sizeDelta = new Vector2(292, all.Length * RowH);
+            achContent.sizeDelta = new Vector2(292, rowY);
         }
 
         public void DebugScrollAchievements(float pos) { if (achScroll != null) achScroll.verticalNormalizedPosition = pos; }
@@ -551,6 +556,11 @@ namespace ToDoRun
             cap.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -19), new Vector2(160, 8));
 
             // надпись на полу под надгробием прошлого рекорда
+            for (int i = 0; i < personLabels.Length; i++)
+            {
+                personLabels[i] = UIKit.Txt(s, "person" + i, "", UIKit.F16, TextAnchor.LowerCenter, UIKit.Cream, true);
+                personLabels[i].rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0), Vector2.zero, new Vector2(120, 16));
+            }
             recordLabel = UIKit.Txt(s, "record", "", UIKit.F16, TextAnchor.MiddleCenter, new Color(0.62f, 0.58f, 0.68f, 0.85f), false);
             recordLabel.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(120, 16));
 
@@ -635,6 +645,38 @@ namespace ToDoRun
             ((RectTransform)again.transform).Top(0, 0, 78, 26);
             var menu = UIKit.Btn(col, "menu", Loc.T("epi_menu"), new Vector2(78, 20), game.ToMenu);
             ((RectTransform)menu.transform).Top(0, 30, 78, 20);
+        }
+
+        Text finScore, finCoins;
+
+        /// <summary>Игра пройдена (спека, 9.14).</summary>
+        void BuildFinal()
+        {
+            var s = Screen(UIScreen.Final).transform;
+            UIKit.Blocker(s, 0.5f);
+            var c = new Vector2(0.5f, 1);
+            Text Line(string name, string text, int size, Color col, float y, float h)
+            {
+                var t = UIKit.Txt(s, name, text, size, TextAnchor.UpperCenter, col, false, true);
+                t.rectTransform.Place(c, c, new Vector2(0, -y), new Vector2(310, h));
+                return t;
+            }
+            Line("title", Loc.T("fin_title"), UIKit.F32, UIKit.Gold, 18, 32);
+            Line("sub", Loc.T("fin_sub"), UIKit.F16, UIKit.Cream, 54, 16);
+            finScore = Line("score", "", UIKit.F16, UIKit.Cream, 76, 32);
+            finCoins = Line("coins", "", UIKit.F16, UIKit.Gold, 110, 16);
+            var b = new Vector2(0.5f, 0);
+            var again = UIKit.Btn(s, "again", Loc.T("fin_again"), new Vector2(128, 26), game.NewGame, true);
+            ((RectTransform)again.transform).Place(b, b, new Vector2(-46, 10), new Vector2(128, 26));
+            var menu = UIKit.Btn(s, "menu", Loc.T("epi_menu"), new Vector2(78, 26), game.ToMenu);
+            ((RectTransform)menu.transform).Place(b, b, new Vector2(63, 10), new Vector2(78, 26));
+        }
+
+        public void ShowFinal(string score, string coins)
+        {
+            Show(UIScreen.Final);
+            finScore.text = score;
+            finCoins.text = coins;
         }
 
         void BuildOverlay()
@@ -864,6 +906,16 @@ namespace ToDoRun
                 hudScore.text = Loc.F("hud_score", sim.score);
                 recordLabel.enabled = recordX >= 0 && !sim.idle;
                 if (recordLabel.enabled) recordLabel.rectTransform.anchoredPosition = WorldToCanvas(new Vector3(recordX, -0.75f, 0));
+                for (int i = 0; i < personLabels.Length; i++)
+                {
+                    var who = i < sim.people.Count ? sim.people[i] : null;
+                    var lb = personLabels[i];
+                    lb.enabled = who != null && !who.touched && !who.passed && who.X(sim.px) < sim.viewRight + 3f;
+                    if (!lb.enabled) continue;
+                    lb.text = Loc.T("who_" + who.kind.ToString().ToLowerInvariant());
+                    lb.color = who.kind == PersonKind.Dept ? new Color(1f, 0.45f, 0.45f) : UIKit.Cream;
+                    lb.rectTransform.anchoredPosition = WorldToCanvas(new Vector3(who.X(sim.px), 1.05f, 0));
+                }
                 int shown = Save.D.coins;
                 if (coinRoll > 0)
                 {

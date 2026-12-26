@@ -1,4 +1,6 @@
-# ToDoRun
+# Everlasting Sprint / Бесконечный спринт
+
+Рабочее название (папки, код): ToDoRun.
 
 Бесконечный раннер с одной кнопкой: задачи, дофамин и потолок, который закрывает окно возможностей.
 Спецификация: [spec/SPEC.md](spec/SPEC.md).
@@ -11,6 +13,7 @@
 build.cmd                         — все платформы
 build.cmd -Targets Windows        — только Windows
 build.cmd -Targets Android,WebGL
+build.cmd -Targets AAB            — подписанный .aab для Google Play
 build.cmd -SkipAssets             — не перегенерировать графику и звук
 ```
 
@@ -20,8 +23,8 @@ build.cmd -SkipAssets             — не перегенерировать гр
 
 | Платформа | Файл | Как запустить |
 |---|---|---|
-| Windows | `Builds/Windows/ToDoRun.exe` | двойной клик |
-| Android | `Builds/Android/ToDoRun.apk` | скопировать на телефон и установить (разрешить установку из неизвестных источников) |
+| Windows | `Builds/Windows/EverlastingSprint.exe` | двойной клик |
+| Android | `Builds/Android/EverlastingSprint.apk` | скопировать на телефон и установить (разрешить установку из неизвестных источников) |
 | WebGL | `Builds/WebGL/` | `serve-webgl.cmd`, затем http://localhost:8000. С `file://` браузер Unity WebGL не запустит. Для публикации залить папку на любой статический хостинг (itch.io, GitHub Pages и т. п.) |
 
 Логи сборки: `Builds/logs/`.
@@ -29,7 +32,7 @@ build.cmd -SkipAssets             — не перегенерировать гр
 ### Ограничения
 
 - **iOS** собирается только на Mac с Xcode: открыть проект в Unity на Mac, File → Build Settings → iOS.
-- **Android** подписан отладочным ключом, его можно ставить на телефон. Для Google Play нужен свой keystore (Player Settings → Publishing Settings) и формат `.aab` (Build App Bundle).
+- **Android** подписан отладочным ключом, его можно ставить на телефон. Для Google Play: один раз `make-keystore.cmd` (ключ создаётся в `%USERPROFILE%\keys`, вне репозитория), затем `build.cmd -Targets AAB -SkipAssets`. Перед каждой новой загрузкой увеличивайте `AndroidVersionCode` в `Assets/Editor/ProjectSetup.cs`.
 - **Тайский перевод** сделан не носителем, перед релизом его стоит показать носителю языка.
 
 ## Структура
@@ -79,7 +82,7 @@ ToDoRun/                           Unity-проект
 ## Бот для проверки баланса
 
 ```
-Builds\Windows\ToDoRun.exe -batchmode -nographics -autoplay -botskill 0.06 -simspeed 40 -runs 25 -logFile bot.log
+Builds\Windows\EverlastingSprint.exe -batchmode -nographics -autoplay -botskill 0.06 -simspeed 40 -runs 25 -logFile bot.log
 ```
 
 | Ключ | Что делает |

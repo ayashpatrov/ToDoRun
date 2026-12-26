@@ -255,6 +255,89 @@ def gen_characters():
             compose(fr, skin).save(f'char_{skin}_{fr}')
 
 
+# ---------------------------------------------------------------- люди навстречу (спека, 6.6)
+
+NPC_FAT = [
+    "......HHHH......",
+    ".....HHHHHH.....",
+    ".....SSSSSH.....",
+    ".....SESSSH.....",
+    ".....SSSSSS.....",
+    "......MSSS......",
+    "....CCWTWCCC....",
+    "...CCCWTWCCCD...",
+    "..CCCCCTCCCCDD..",
+    "..CCCCCTCSCCDD..",
+    "..CCCCCTCCCCDD..",
+    "...CCCCCCCCDD...",
+    "...KKKKYKKKKK...",
+]
+NPC_FAT_LEGS = [
+    ["....PPP..PPP....",
+     "....PP....PP....",
+     "...BBB...BBB...."],
+    [".....PPPPPP.....",
+     "......PPPP......",
+     ".....BBBBB......"],
+]
+# дама из Департамента развития персональных компетенций: серый юбочный костюм, блондинка, папка
+NPC_DEPT = [
+    "......HHHH......",
+    ".....HHHHHH.....",
+    ".....SSSHHH.....",
+    ".....ESSHHHH....",
+    ".....SSSSHHH....",
+    "......RSSHHH....",
+    ".......SHHH.....",
+    "......WCCCD.....",
+    "....FFFCCCD.....",
+    "....FffSCCD.....",
+    "....FFFCCD......",
+    "......CCCCD.....",
+    "......CCCCD.....",
+]
+NPC_DEPT_LEGS = [
+    [".......SSS......",
+     "......SS..S.....",
+     ".....KK..KK....."],
+    [".......SSS......",
+     ".......SS.......",
+     "......KKK......."],
+]
+NPC_PAL = {'H': '#4A3020', 'S': '#F1C27D', 'E': '#1B1B1B', 'M': '#B5543C', 'W': '#FFFFFF', 'K': '#1B1B1B',
+           'Y': '#FFD23F', 'B': '#1B1B1B', 'R': '#D7263D', 'F': '#C23B4E', 'f': '#FFFFFF', 'A': '#D8D8E0',
+           'O': '#FF7A1C', 'Z': '#8A5A34'}
+NPCS = {
+    # палитра и мелкие детали поверх: (x, y, ключ)
+    'manager':  ({'C': '#A9D4F5', 'D': '#7FB1DA', 'T': '#2B3A67', 'P': '#3A3A48'},
+                 [(7, 0, 'K'), (8, 0, 'K'), (8, 1, 'K'), (8, 2, 'K'), (8, 3, 'K'), (7, 4, 'K'), (6, 5, 'K')]),   # гарнитура
+    'product':  ({'C': '#7A5CC8', 'D': '#5C429C', 'T': '#7A5CC8', 'W': '#7A5CC8', 'P': '#3E5A8C', 'B': '#F0F0F0',
+                  'K': '#5C429C', 'Y': '#5C429C', 'H': '#2A1A10'},
+                 [(6, 5, 'H'), (7, 5, 'H'), (8, 5, 'H'), (7, 4, 'H'), (8, 4, 'H'), (2, 8, 'A'), (2, 9, 'A'), (3, 9, 'S')]),  # борода, телефон
+    'business': ({'C': '#444458', 'D': '#32323F', 'T': '#FFD23F', 'P': '#383848', 'H': '#F1C27D'},
+                 [(5, 5, 'Z'), (4, 5, 'Z'), (3, 5, 'O'), (10, 9, 'Y')]),                                      # лысый, сигара
+    'director': ({'C': '#6A7080', 'D': '#525766', 'T': '#A01428', 'P': '#525766', 'H': '#C8C8D0'},
+                 [(6, 4, 'H'), (5, 4, 'H'), (8, 9, 'Y')]),                                                    # седые усы, часы
+}
+
+
+def gen_people():
+    def draw(rows, pal, extra, name):
+        im = Img(16, 16)
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch != '.':
+                    im.set(x, y, C(pal[ch]))
+        for (x, y, k) in extra:
+            im.set(x, y, C(pal[k]))
+        im.save(name)
+    for i in range(2):
+        for who, (over, extra) in NPCS.items():
+            draw(NPC_FAT + NPC_FAT_LEGS[i], {**NPC_PAL, **over}, extra, f'char_npc_{who}_{i}')
+        dept = {**NPC_PAL, 'H': '#F5D76E', 'C': '#9A9AA6', 'D': '#74747E'}
+        draw(NPC_DEPT + NPC_DEPT_LEGS[i], dept, [], f'char_npc_dept_{i}')
+
+
 # ---------------------------------------------------------------- блоки
 
 def block(name, fill, border, light, shade):
@@ -652,6 +735,7 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(OUT_ICON, exist_ok=True)
     gen_characters()
+    gen_people()
     gen_blocks()
     gen_env()
     gen_ui()

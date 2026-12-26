@@ -24,6 +24,9 @@ namespace ToDoRun
 
         public int n;
         int sinceCap;
+        int lastPerson;
+        PersonKind lastKind;
+        float minNext;                // раньше этой точки задачу не ставить: там стоит человек
         float prevMid, prevMax;
         public float lastEnd;
         readonly Queue<PlanItem> queue = new Queue<PlanItem>();
@@ -36,6 +39,8 @@ namespace ToDoRun
             rng = new System.Random(seed);
             n = 0;
             sinceCap = 0;
+            lastPerson = 0;
+            minNext = startX;
             prevMid = prevMax = startX + B.firstObstacleDistance;
             lastEnd = startX;
             queue.Clear();
@@ -64,6 +69,7 @@ namespace ToDoRun
         {
             float vp = sim.PlannedSpeed();
             int cap = Mathf.Max(1, JumpMath.Lcap(vp));
+            if (queue.Count == 0 && n >= B.unlockPeople && n - lastPerson >= B.peopleMinTasks && R() < B.peopleChance) PlacePerson(vp);
             if (queue.Count == 0 && n >= B.unlockCombos && R() < B.comboChance) EnqueueCombo(cap);
             PlanItem it = queue.Count > 0 ? queue.Dequeue() : RandomItem(cap);
             Place(it, vp, cap);
@@ -107,7 +113,7 @@ namespace ToDoRun
                     break;
                 case ObType.Growing:
                     it.lenMax = cap;
-                    it.len = Mathf.Max(1, cap - 2);
+                    it.len = 1;
                     sinceCap = 0;
                     break;
             }
@@ -137,18 +143,46 @@ namespace ToDoRun
                     Add(ObType.Hanging, 3); Add(ObType.Normal, cap);
                     break;
                 default: // растущий, затем выдвижной
-                    Add(ObType.Growing, Mathf.Max(1, cap - 2), cap); Add(ObType.Retract, Mathf.Max(1, cap - 1));
+                    Add(ObType.Growing, 1, cap); Add(ObType.Retract, Mathf.Max(1, cap - 1));
                     break;
             }
+        }
+
+        /// <summary>Левый край препятствия длины L, которое надо перепрыгнуть, и точки приземления после него.</summary>
+        float JumpSpot(float L, float tg, float vp, out float newMid, out float newMax)
+        {
+            float hw = B.playerWidth * 0.5f;
+            float D = JumpMath.D(vp);
+            float mid = JumpMath.MidOffset(vp);   // дуга несимметрична: середина окна над блоком не в D/2
+            JumpMath.Times(vp, B.blockHeight, out float t1, out float t2);
+            float a1 = prevMid + tg * vp - L * 0.5f + mid;     // tGap от приземления до середины окна
+            float a2 = prevMax - L - hw + vp * t2 + 0.05f;          // всё окно отрыва после самого позднего приземления
+            float a3 = prevMax + hw + 0.15f;                         // не приземлиться на блок
+            float a = Mathf.Max(Mathf.Max(a1, minNext), Mathf.Max(a2, a3));
+            newMid = a + L * 0.5f - mid + D;
+            newMax = a - hw - vp * t1 + D;
+            return a;
+        }
+
+        /// <summary>Человек навстречу: место под него как под задачу длины 1. Задачей не считается.</summary>
+        void PlacePerson(float vp)
+        {
+            lastPerson = n;
+            int kinds = n >= B.unlockDept ? 5 : 4;
+            var kind = (PersonKind)RI(0, kinds - 1);
+            if (kind == lastKind) kind = (PersonKind)(((int)kind + 1) % kinds);   // не один и тот же дважды подряд
+            lastKind = kind;
+            float a = JumpSpot(1f, GapTime(false), vp, out prevMid, out prevMax);
+            var p = new Person { kind = kind, meet = a + 0.5f };
+            minNext = p.meet + B.peopleWalkRatio * B.peopleWalkFrom + 0.8f;       // стоит до выхода, не внутри блока
+            lastEnd = Mathf.Max(prevMax, minNext);
+            sim.AddPerson(p);
         }
 
         void Place(PlanItem it, float vp, int cap)
         {
             float tg = GapTime(it.combo);
             float hw = B.playerWidth * 0.5f;
-            float D = JumpMath.D(vp);
-            float mid = JumpMath.MidOffset(vp);   // дуга несимметрична: середина окна над блоком не в D/2
-            JumpMath.Times(vp, B.blockHeight, out float t1, out float t2);
 
             var ob = new Obstacle { type = it.type, len = it.len, lenMax = Mathf.Max(it.len, it.lenMax) };
             bool groundRun = it.type == ObType.Hanging || (it.type == ObType.Retract && it.len > cap);
@@ -156,20 +190,12 @@ namespace ToDoRun
 
             if (!groundRun)
             {
-                float L = ob.lenMax;
-                float a1 = prevMid + tg * vp - L * 0.5f + mid;     // tGap от приземления до середины окна
-                float a2 = prevMax - L - hw + vp * t2 + 0.05f;          // всё окно отрыва после самого позднего приземления
-                float a3 = prevMax + hw + 0.15f;                         // не приземлиться на блок
-                a = Mathf.Max(a1, Mathf.Max(a2, a3));
-                float xtMid = a + L * 0.5f - mid;
-                float xtMax = a - hw - vp * t1;
-                newMid = xtMid + D;
-                newMax = xtMax + D;
-                if (it.type == ObType.Retract) newMax = Mathf.Max(newMax, a + L + hw + 0.05f);
+                a = JumpSpot(ob.lenMax, tg, vp, out newMid, out newMax);
+                if (it.type == ObType.Retract) newMax = Mathf.Max(newMax, a + ob.lenMax + hw + 0.05f);
             }
             else
             {
-                a = Mathf.Max(prevMax + hw + 0.25f, prevMid + tg * vp * 0.5f + hw);
+                a = Mathf.Max(minNext, Mathf.Max(prevMax + hw + 0.25f, prevMid + tg * vp * 0.5f + hw));
                 newMid = newMax = a + ob.len + hw + 0.05f;
             }
             ob.x = a;

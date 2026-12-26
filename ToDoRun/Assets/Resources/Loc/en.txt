@@ -1,6 +1,6 @@
 # English
 lang_name = English
-title = ToDoRun
+title = Everlasting\nSprint
 subtitle = Run. Do. Don't think.
 
 menu_new = New game
@@ -69,7 +69,7 @@ skin_investor_desc = Successful success.
 
 opt_credits = Credits
 credits_title = Credits
-credits_body = ToDoRun\n\nDreamed up by a human. Code, art, sound, music and balance made together with Claude (Anthropic).\n\nFont: GNU Unifont 17.0.05. Copyright © 1998–2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller, Johnnie Weaver, David Corbett, Ælla Chiana Moskopp, Rebecca Bettencourt, Ho-Seok Ee, et al. License: SIL Open Font License 1.1 (scripts.sil.org/OFL) and GNU GPL 2+ with the GNU Font Embedding Exception. unifoundry.com/unifont\n\nEngine: Unity.
+credits_body = Everlasting Sprint\n\nDreamed up by a human. Code, art, sound, music and balance made together with Claude (Anthropic).\n\nFont: GNU Unifont 17.0.05. Copyright © 1998–2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller, Johnnie Weaver, David Corbett, Ælla Chiana Moskopp, Rebecca Bettencourt, Ho-Seok Ee, et al. License: SIL Open Font License 1.1 (scripts.sil.org/OFL) and GNU GPL 2+ with the GNU Font Embedding Exception. unifoundry.com/unifont\n\nEngine: Unity.
 epi_best = Record: {0} SP
 st_games = runs
 st_best = best SP
@@ -144,3 +144,21 @@ notif_text_2 = Quick 5-minute sync: {0} tasks and {1} ⦿ is yours
 st_daily = standups
 epi_closed = Closed: {0} SP
 epi_earned = +{0} ⦿
+
+# финал
+ach_the_end_name = All Things Must End
+ach_the_end_desc = Close the everlasting sprint
+fin_title = YOU MADE IT
+fin_sub = Sprint closed. You can stop now.
+fin_again = New sprint
+
+# люди навстречу
+who_manager = Manager
+who_product = Product
+who_business = Business
+who_director = Director
+who_dept = DPCD
+t_people = Don't get caught: jump over people
+t_dept = DPCD! Get caught and dopamine drops to zero
+ach_assessment_name = Unscheduled Assessment
+ach_assessment_desc = Get caught by the Department of\nPersonal Competency Development

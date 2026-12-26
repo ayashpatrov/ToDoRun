@@ -1,6 +1,6 @@
 # Русский
 lang_name = Русский
-title = ToDoRun
+title = Бесконечный\nспринт
 subtitle = Беги. Делай. Не думай.
 
 menu_new = Новая игра
@@ -69,7 +69,7 @@ skin_investor_desc = Успешный успех.
 
 opt_credits = Авторы
 credits_title = Авторы
-credits_body = ToDoRun\n\nНейрослоп, конечно, но хотя бы промт писал человеком. Код, графика, звук, музыка и баланс сделаны Claude (Anthropic).\n\nШрифт: GNU Unifont 17.0.05. Copyright © 1998–2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller, Johnnie Weaver, David Corbett, Ælla Chiana Moskopp, Rebecca Bettencourt, Ho-Seok Ee и др. Лицензия: SIL Open Font License 1.1 (scripts.sil.org/OFL) и GNU GPL 2+ с исключением для встраивания шрифтов. unifoundry.com/unifont\n\nДвижок: Unity.
+credits_body = Бесконечный спринт\n\nНейрослоп, конечно, но хотя бы промт писал человеком. Код, графика, звук, музыка и баланс сделаны Claude (Anthropic).\n\nШрифт: GNU Unifont 17.0.05. Copyright © 1998–2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller, Johnnie Weaver, David Corbett, Ælla Chiana Moskopp, Rebecca Bettencourt, Ho-Seok Ee и др. Лицензия: SIL Open Font License 1.1 (scripts.sil.org/OFL) и GNU GPL 2+ с исключением для встраивания шрифтов. unifoundry.com/unifont\n\nДвижок: Unity.
 epi_best = Рекорд: {0} SP
 st_games = забегов
 st_best = рекорд SP
@@ -144,3 +144,21 @@ notif_text_2 = Митинг на 5 минут: {0} задач — и {1} ⦿ в�
 st_daily = планёрок
 epi_closed = Закрыто: {0} SP
 epi_earned = +{0} ⦿
+
+# финал
+ach_the_end_name = Всему приходит конец
+ach_the_end_desc = Закрыть бесконечный спринт
+fin_title = ТЫ СПРАВИЛСЯ
+fin_sub = Спринт закрыт. Можно остановиться.
+fin_again = Новый спринт
+
+# люди навстречу
+who_manager = Менеджер
+who_product = Продакт
+who_business = Бизнес
+who_director = Директор
+who_dept = ДРПК
+t_people = Не попадайся людям: перепрыгни
+t_dept = ДРПК! Поймает — дофамин в ноль
+ach_assessment_name = Внеплановый ассасьмент
+ach_assessment_desc = Попасться Департаменту развития\nперсональных компетенций (ДРПК)

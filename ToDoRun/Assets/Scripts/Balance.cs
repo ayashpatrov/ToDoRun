@@ -57,8 +57,24 @@ namespace ToDoRun
         public int retractOverCap = 3;
 
         [Header("Растущий блок")]
-        public float growInterval = 0.8f;
-        public float growLockDistance = 3f;
+        [Tooltip("За сколько клеток до блока он начинает расти. Вырастает целиком, пока игрок их пробегает")]
+        public float growStartDistance = 2f;
+
+        [Header("Люди навстречу")]
+        public int unlockPeople = 35;
+        [Tooltip("С какой задачи появляется Департамент (дофамин в ноль)")]
+        public int unlockDept = 70;
+        public float peopleChance = 0.15f;
+        [Tooltip("Не чаще, чем раз в столько задач")]
+        public int peopleMinTasks = 5;
+        [Tooltip("Какую долю дофамина отнимают менеджер, продакт, бизнес и директор")]
+        public float peopleDopamineLoss = 0.5f;
+        [Tooltip("Скорость человека как доля скорости игрока")]
+        public float peopleWalkRatio = 0.2f;
+        [Tooltip("За сколько клеток до встречи человек трогается с места")]
+        public float peopleWalkFrom = 12f;
+        public float peopleWidth = 0.7f;
+        public float peopleHeight = 0.9f;
 
         [Header("Генератор")]
         public float atCapChance = 0.35f;
@@ -82,6 +98,16 @@ namespace ToDoRun
         public float coinChanceNearCap = 0.20f;
         public float coinChanceHanging = 0.40f;
         public float coinSize = 0.6f;
+
+        [Header("Премия за серию")]
+        [Tooltip("Каждые N задач подряд без провала")]
+        public int streakLength = 15;
+        public int streakReward = 2;
+
+        [Header("Финал")]
+        [Tooltip("Секунда забега, на которой игра пройдена (0 — финала нет)")]
+        public float finishTime = 300f;
+        public float finishPause = 2f;
 
         [Header("Подъём потолка")]
         public int raiseBasePrice = 10;
