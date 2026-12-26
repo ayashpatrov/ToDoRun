@@ -24,7 +24,7 @@
 • Менеджер, продакт, бизнес и директор идут тебе навстречу. Перепрыгни.
 • Ежедневная планёрка. В 9:30. Извини.
 • 8 персонажей: от офисного до инвестора.
-• 22 ачивки, включая «Выгорание».
+• 24 ачивки, включая «Выгорание».
 • Эпитафия в конце каждого забега.
 
 Без рекламы. Без интернета. Без таймшитов.
@@ -52,7 +52,7 @@ One button. Sprint capacity is unlimited. Yours is not.
 • Manager, product, business and director are walking right at you. Jump.
 • Daily standup. At 9:30. Sorry.
 • 8 characters, from office worker to investor.
-• 22 achievements, including Burnout.
+• 24 achievements, including Burnout.
 • An epitaph at the end of every run.
 
 No ads. No internet. No timesheets.
@@ -80,7 +80,7 @@ This isn't very agile. But let's give it a try.
 • เมเนเจอร์ โปรดักต์ ฝ่ายธุรกิจ และผู้อำนวยการเดินมาหาคุณ กระโดดข้ามไป
 • ประชุมเช้าทุกวัน 9:30 ขอโทษด้วย
 • 8 ตัวละคร
-• 22 ความสำเร็จ รวมถึง "หมดไฟ"
+• 24 ความสำเร็จ รวมถึง "หมดไฟ"
 • คำจารึกหลุมศพทุกครั้งที่จบเกม
 
 ไม่มีโฆษณา ไม่ใช้อินเทอร์เน็ต ไม่มีไทม์ชีต

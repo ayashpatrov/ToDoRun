@@ -36,7 +36,9 @@ namespace ToDoRun
             new Def("impostor", true),
             new Def("rainy_day", true),
             new Def("time_lost"),
-            new Def("veteran"),
+            new Def("dolphin_silver"),
+            new Def("veteran"),           // золотой дельфин
+            new Def("dolphin_diamond"),
             new Def("all_skins"),
             new Def("mother_teresa"),
             new Def("moneybags"),
@@ -130,7 +132,9 @@ namespace ToDoRun
             d.recentScores.Add(score);
             while (d.recentScores.Count > 3) d.recentScores.RemoveAt(0);
             if (d.recentScores.Count == 3 && score > 0 && d.recentScores.TrueForAll(x => x == score)) Unlock("stability");
+            if (d.games >= 25) Unlock("dolphin_silver");
             if (d.games >= 100) Unlock("veteran");
+            if (d.games >= 300) Unlock("dolphin_diamond");
             if (d.totalScore >= 1000) Unlock("workaholic");
         }
 

@@ -692,6 +692,7 @@ namespace ToDoRun
                 case "credits": OpenScreen(UIScreen.Credits); break;
                 case "achievements": OpenScreen(UIScreen.Achievements); break;
                 case "achbottom": OpenScreen(UIScreen.Achievements); UI.DebugScrollAchievements(0f); break;
+                case "achmid": OpenScreen(UIScreen.Achievements); UI.DebugScrollAchievements(0.42f); break;
                 case "achtoast": UI.AchievementToast(Achievements.All[1]); break;
                 case "daily": Save.D.dailyTasks = 12; UI.RefreshDaily(); break;
                 case "dailydone": Save.D.dailyTasks = 50; Save.D.dailyDone = true; UI.RefreshDaily(); break;
