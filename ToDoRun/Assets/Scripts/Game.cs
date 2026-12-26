@@ -715,6 +715,7 @@ namespace ToDoRun
                     break;
                 case "people": B.unlockPeople = 0; B.unlockDept = 0; B.peopleMinTasks = 1; B.peopleChance = 1f; NewGame(); break;
                 case "epic": B.unlockEpic = 0; B.epicChance = 1f; NewGame(); Sim.v = Sim.vMax * 0.95f; break;
+                case "pause": NewGame(); Pause(); break;
                 case "dept": // Департамент на высоком дофамине, без прыжка — столкновение
                     B.firstObstacleDistance = 40f; NewGame(); Sim.v = Sim.vMax * 0.95f;
                     Sim.AddPerson(new Person { kind = PersonKind.Dept, meet = 30f });

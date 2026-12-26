@@ -9,12 +9,13 @@ This again.
 Could do it with my eyes closed.
 
 [task_hard]
-Pushed it, closed it.
+Pushed it through.
+Closed!
 Laser focus.
 More.
 Now that's something.
 Yes!
-I'm alive!
+We live!
 I want more.
 
 [fail]
@@ -26,6 +27,7 @@ No big deal.
 You'll make it. Probably.
 I'll start tomorrow.
 It's not me, it's the circumstances.
+Human factor.
 From Monday.
 Experience is also a result.
 
@@ -56,21 +58,24 @@ Let someone else.
 
 [retract_pass]
 On hold!
+We can skip this one.
 
 [bonus]
 Bonus! +{0} ⦿
 Business is happy. +{0} ⦿
 Keep it up, team! +{0} ⦿
+Business motivation +{0} ⦿
 
 [low_window]
 I'll squeeze a call into your calendar.
 Team, we need to speed up.
-Getting a bit cramped.
-The walls are closing in.
+No time to warm up!
 Not much room left.
 Maybe this is fine.
+Everyone has a ceiling.
 
 [max_dopamine]
+Life is looking up!
 Now this is life!
 I'm at my peak!
 I can do anything!
@@ -78,16 +83,20 @@ I can do anything!
 [epitaph_window]
 Sprint capacity is unlimited. Yours is not.
 He could have, but his window of opportunity closed.
-Meant well.
-Kept putting it off.
+Missed his KPIs.
+Confused SMART with OKRs.
 Was a good employee.
 Almost made it.
+Tech debt.
+Moved to the backlog.
 
 [epitaph_ceiling]
-Wanted too much. Too late.
+Never got the scope approved.
 Jumped higher than his head.
 Burned out at work.
-Dreamed of more. Hit the ceiling.
+Dreamed of more.
+Never had time for lunch.
+Worked weekends for a day off.
 
 [skin_buy]
 Now you look successful.
@@ -95,11 +104,14 @@ New look, same tasks.
 Dress for the job you want.
 
 [task_shrink]
-Scope reduced. So were expectations.
+Rename it and open a new one!
 Let's make it smaller. And cheaper.
 Scope cut.
-Can't cope? The task was too big anyway.
+Decompose it!
+Request denied!
 MVP. Very M. Very V.
+Ship it!
+Good enough.
 
 [pass_record]
 Here lies your best SP count.

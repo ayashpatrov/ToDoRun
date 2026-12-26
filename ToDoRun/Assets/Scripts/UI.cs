@@ -116,7 +116,8 @@ namespace ToDoRun
             b.onClick.AddListener(() => { OnClick?.Invoke(); click?.Invoke(); });
             label = Txt(im.transform, "label", text, font, TextAnchor.MiddleCenter, Cream, false);
             label.rectTransform.Stretch();
-            label.rectTransform.offsetMin = new Vector2(2, 1);
+            // в Unifont над буквами 4 px пустоты, под ними 2, а снизу у кнопки ещё тень: поднимаем надпись к центру
+            label.rectTransform.offsetMin = new Vector2(2, 2);
             label.rectTransform.offsetMax = new Vector2(-2, 0);
             im.gameObject.AddComponent<PressShift>().label = label.rectTransform;
             return b;
@@ -574,10 +575,12 @@ namespace ToDoRun
         {
             var s = Screen(UIScreen.Pause).transform;
             UIKit.Blocker(s, 0.6f);
-            var p = RightPanel(s, new Vector2(156, 92)).transform;
+            var p = RightPanel(s, new Vector2(156, 111)).transform;
             PanelTitle(p, Loc.T("pause_title"));
             var r = UIKit.Btn(p, "resume", Loc.T("pause_resume"), new Vector2(140, 26), game.Resume, true);
             ((RectTransform)r.transform).Top(0, 28, 140, 26);
+            var again = UIKit.Btn(p, "restart", Loc.T("pause_restart"), new Vector2(140, 20), game.NewGame);
+            ((RectTransform)again.transform).Top(0, 59, 140, 20);
             BottomBtn(p, "menu", Loc.T("pause_menu"), new Vector2(140, 20), game.QuitToMenu);
         }
 
@@ -869,7 +872,10 @@ namespace ToDoRun
                 achBannerText.fontSize = UIKit.F16;
                 achBannerText.horizontalOverflow = HorizontalWrapMode.Overflow;   // одной строкой
                 float w = Mathf.Min(achBannerText.preferredWidth + 14, 300);
-                rt.Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(6, 4), new Vector2(Mathf.Max(w, 60), 22));
+                var size = new Vector2(Mathf.Max(w, 60), 22);
+                if (current == UIScreen.Final)   // внизу кнопки — плашка над заголовком
+                    rt.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -1), size);
+                else rt.Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(6, 4), size);
             }
         }
 
