@@ -80,6 +80,9 @@ namespace ToDoRun.EditorTools
             {
                 PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
             }
+#if UNITY_ANDROID
+            SetAdaptiveIcon();
+#endif
 
             // уведомления планёрки (спека, 9.13): иконки и перезапуск расписания после перезагрузки телефона
             foreach (var tp in new[] { IconPath, "Assets/Art/notif_small.png" })
@@ -100,6 +103,21 @@ namespace ToDoRun.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log("[ToDoRun] Project setup complete");
         }
+
+#if UNITY_ANDROID
+        /// <summary>Adaptive-иконка Android: слой 0 — фон с петлёй, слой 1 — человек, слой 2 — одноцветный силуэт. Слои рисует tools/gen_art.py.</summary>
+        static void SetAdaptiveIcon()
+        {
+            var bg = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/icon_bg.png");
+            var fg = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/icon_fg.png");
+            var mono = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/icon_mono.png");
+            if (bg == null || fg == null || mono == null) throw new FileNotFoundException("Нет слоёв Assets/Art/icon_{bg,fg,mono}.png, запустите tools/gen_art.py");
+            var kind = UnityEditor.Android.AndroidPlatformIconKind.Adaptive;
+            var icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+            foreach (var i in icons) i.SetTextures(bg, fg, mono);
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
+        }
+#endif
 
         [MenuItem("ToDoRun/Build/Windows")]
         public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Builds/Windows/EverlastingSprint.exe");
