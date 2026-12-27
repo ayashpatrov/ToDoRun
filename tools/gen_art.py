@@ -11,6 +11,7 @@ import random
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 OUT = os.path.join(ROOT, 'ToDoRun', 'Assets', 'Resources', 'Art')
 OUT_ICON = os.path.join(ROOT, 'ToDoRun', 'Assets', 'Art')
+OUT_WEB = os.path.join(ROOT, 'ToDoRun', 'Assets', 'WebGLTemplates', 'EverlastingSprint')
 T = (0, 0, 0, 0)
 
 
@@ -676,6 +677,15 @@ def gen_icon():
     loop(app, 3)
     runner(app, 3)
     app.save('icon_app', OUT_ICON)
+    # страница WebGL: иконка загрузки, значок вкладки и превью шаблона в Player Settings
+    for name, size, k, folder in (('icon', 160, 2, os.path.join(OUT_WEB, 'TemplateData')),
+                                  ('favicon', 64, 1, os.path.join(OUT_WEB, 'TemplateData')),
+                                  ('thumbnail', 128, 2, OUT_WEB)):
+        web = Img(size, size, C(ICON_BG))
+        loop(web, k)
+        runner(web, k)
+        os.makedirs(folder, exist_ok=True)
+        web.save(name, folder)
     bg = Img(512, 512, C(ICON_BG))
     loop(bg, 4)
     bg.save('icon_bg', OUT_ICON)

@@ -71,6 +71,7 @@ namespace ToDoRun.EditorTools
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)24;
 
             // webgl
+            PlayerSettings.WebGL.template = "PROJECT:EverlastingSprint"; // Assets/WebGLTemplates/EverlastingSprint
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.dataCaching = true;

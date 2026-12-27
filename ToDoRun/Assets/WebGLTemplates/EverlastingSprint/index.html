@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="icon" type="image/png" href="TemplateData/favicon.png">
+  <link rel="apple-touch-icon" href="TemplateData/icon.png">
+  <link rel="stylesheet" href="TemplateData/style.css">
+</head>
+<body>
+  <main id="game">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">
+      <img src="TemplateData/icon.png" alt="">
+      <h1 id="title">{{{ PRODUCT_NAME }}}</h1>
+      <div id="bar"><div id="fill"></div></div>
+      <p id="status"></p>
+    </div>
+  </main>
+  <footer>
+    <img src="TemplateData/favicon.png" alt="">
+    <span id="name">{{{ PRODUCT_NAME }}}</span>
+    <button id="fullscreen" type="button"></button>
+  </footer>
+  <div id="rotate"><p></p></div>
+  <div id="banner"></div>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const ru = /^(ru|be|uk|kk)/i.test(navigator.language || "");
+    const T = ru ? {
+      name: "Бесконечный спринт", full: "На весь экран", rotate: "Поверни телефон: спринт горизонтальный",
+      fail: "Релиз не удался. Обнови страницу.",
+      steps: ["Разбираем бэклог…", "Оцениваем в стори-поинтах…", "Созваниваемся насчёт созвона…", "Почти готово, осталось 90%…"]
+    } : {
+      name: {{{ JSON.stringify(PRODUCT_NAME) }}}, full: "Fullscreen", rotate: "Rotate your phone: this sprint is horizontal",
+      fail: "Release failed. Please reload the page.",
+      steps: ["Grooming the backlog…", "Estimating story points…", "Having a meeting about meetings…", "Almost done, 90% left…"]
+    };
+    document.documentElement.lang = ru ? "ru" : "en";
+    document.title = $("#title").textContent = $("#name").textContent = T.name;
+    $("#fullscreen").textContent = T.full;
+    $("#rotate p").textContent = T.rotate;
+    $("#status").textContent = T.steps[0];
+
+    const canvas = $("#unity-canvas");
+    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) document.body.classList.add("mobile");
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    // Сообщения Unity: ошибки остаются на экране, предупреждения исчезают сами
+    function showBanner(msg, type) {
+      const div = document.createElement("div");
+      div.textContent = msg;
+      if (type === "error") div.className = "error";
+      else setTimeout(() => div.remove(), 5000);
+      $("#banner").appendChild(div);
+    }
+    function fail(e) {
+      console.error(e);
+      $("#loading").classList.add("failed");
+      $("#status").textContent = T.fail;
+    }
+
+    const buildUrl = "Build";
+    const config = {
+      arguments: [],
+      dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+      frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+      workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+      codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+      symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      showBanner: showBanner,
+    };
+
+    const script = document.createElement("script");
+    script.src = buildUrl + "/{{{ LOADER_FILENAME }}}";
+    script.onerror = () => fail("loader not found");
+    script.onload = () => {
+      createUnityInstance(canvas, config, (p) => {
+        $("#fill").style.width = Math.round(p * 100) + "%";
+        $("#status").textContent = T.steps[Math.min(T.steps.length - 1, Math.floor(p * T.steps.length))];
+      }).then(() => {
+        $("#loading").remove();
+        canvas.focus();
+        // напрямую через браузер: unity.SetFullscreen при отказе показывает alert
+        const game = $("#game");
+        if (game.requestFullscreen) {
+          $("#fullscreen").onclick = () => { game.requestFullscreen().catch(console.warn); canvas.focus(); };
+          $("#fullscreen").style.visibility = "visible";
+        }
+      }).catch(fail);
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

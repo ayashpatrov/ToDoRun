@@ -1,0 +1,47 @@
+/* Цвета из игры: чёрный фон, фиолетовый пол, розовая кнопка, бумажный текст */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #0c0a14; color: #ede6d6;
+  font: bold 16px/1.4 ui-monospace, Consolas, Menlo, monospace; }
+body { --foot: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  -webkit-user-select: none; user-select: none; }
+
+/* окно игры 16:9, максимальный размер, который влезает */
+#game { position: relative; width: min(100vw, (100vh - var(--foot)) * 16 / 9); aspect-ratio: 16 / 9; background: #000; }
+#unity-canvas { display: block; width: 100%; height: 100%; background: #000; outline: none; touch-action: none; }
+
+#loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 12px; text-align: center; background: #000; border-bottom: 4px solid #8e6cff; }
+#loading img { width: 160px; height: 160px; image-rendering: pixelated; }
+#loading h1 { font-size: 28px; }
+#bar { width: min(320px, 80%); height: 24px; padding: 4px; border: 4px solid #ede6d6; }
+#fill { width: 0; height: 100%; background: #ff5959; }
+#status { color: #a79bc0; }
+.failed #bar { display: none; }
+.failed #status { color: #ff5959; }
+
+footer { width: min(100vw, (100vh - var(--foot)) * 16 / 9); height: var(--foot); flex: none; padding: 0 8px;
+  display: flex; align-items: center; gap: 10px; }
+footer img { width: 32px; height: 32px; image-rendering: pixelated; }
+#fullscreen { visibility: hidden; margin-left: auto; padding: 4px 12px; font: inherit; color: #ede6d6; cursor: pointer;
+  background: #8a3a5c; border: 2px solid #ede6d6; }
+#fullscreen:hover { background: #a84870; }
+
+#banner { position: fixed; top: 0; left: 0; right: 0; }
+#banner div { padding: 8px; color: #000; background: #ffd462; }
+#banner .error { background: #ff5959; }
+
+/* низкое окно (например, встроенное на itch.io) */
+@media (max-height: 420px) {
+  #loading { gap: 8px; }
+  #loading img { width: 80px; height: 80px; }
+  #loading h1 { font-size: 20px; }
+}
+
+/* телефон: игра на весь экран */
+.mobile footer { display: none; }
+.mobile #game { width: 100%; height: 100%; aspect-ratio: auto; }
+#rotate { display: none; }
+@media (orientation: portrait) {
+  .mobile #rotate { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; font-size: 22px; background: #000; }
+}

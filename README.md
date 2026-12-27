@@ -42,6 +42,7 @@ spec/SPEC.md                       спецификация
 build.ps1 / build.cmd              сборка
 serve-webgl.ps1 / .cmd             локальный сервер для WebGL
 tools/gen_art.py                   генератор пиксель-арта (персонажи, блоки, UI, иконка)
+ToDoRun/Assets/WebGLTemplates/     страница WebGL-версии (загрузка, значок вкладки)
 tools/gen_audio.py                 генератор 8-битного звука и музыки
 tools/shot.ps1                     скриншот окна (для отладки)
 ToDoRun/                           Unity-проект
