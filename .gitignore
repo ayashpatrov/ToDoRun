@@ -47,3 +47,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 [Dd]esktop.ini
+
+# Видео не храним в гите: тяжёлые
+*.mp4
