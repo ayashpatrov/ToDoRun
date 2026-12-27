@@ -25,6 +25,7 @@ namespace ToDoRun
         public int n;
         int sinceCap;
         int lastPerson;
+        int lastChallenge, firstHanging;
         PersonKind lastKind;
         float minNext;                // раньше этой точки задачу не ставить: там стоит человек
         float prevMid, prevMax;
@@ -40,6 +41,8 @@ namespace ToDoRun
             n = 0;
             sinceCap = 0;
             lastPerson = 0;
+            lastChallenge = 0;
+            firstHanging = RI(B.firstHangingFrom, B.firstHangingTo) - 1;
             minNext = startX;
             prevMid = prevMax = startX + B.firstObstacleDistance;
             lastEnd = startX;
@@ -73,8 +76,11 @@ namespace ToDoRun
             float vp = sim.PlannedSpeed();
             int cap = JumpMath.CapSingle(vp);
             if (queue.Count == 0 && n >= B.unlockPeople && n - lastPerson >= B.peopleMinTasks && R() < B.peopleChance) PlacePerson(vp);
+            else if (queue.Count == 0 && n >= B.unlockChallenge && n - lastChallenge >= B.challengeMinTasks && R() < B.challengeChance) PlaceChallenge(vp);
             if (queue.Count == 0 && n >= B.unlockCombos && R() < B.comboChance) EnqueueCombo(cap, JumpMath.CapDouble(vp));
-            PlanItem it = queue.Count > 0 ? queue.Dequeue() : RandomItem(cap, JumpMath.CapDouble(vp));
+            PlanItem it = queue.Count > 0 ? queue.Dequeue()
+                : n == firstHanging ? new PlanItem { type = ObType.Hanging, len = RI(B.hangMinLen, B.hangMaxLen) }
+                : RandomItem(cap, JumpMath.CapDouble(vp));
             Place(it, vp, cap);
             n++;
         }
@@ -194,6 +200,24 @@ namespace ToDoRun
             minNext = p.meet + B.peopleWalkRatio * B.peopleWalkFrom + 0.8f;       // стоит до выхода, не внутри блока
             lastEnd = Mathf.Max(prevMax, minNext);
             sim.AddPerson(p);
+        }
+
+        /// <summary>
+        /// Вызов: одна клетка в воздухе, без цепей. Места хватает и перелететь сверху, и пробежать под ним.
+        /// Необязателен, поэтому задачей не считается, и его дофамин в план скорости не входит.
+        /// </summary>
+        void PlaceChallenge(float vp)
+        {
+            lastChallenge = n;
+            float hw = B.playerWidth * 0.5f;
+            var arc = JumpMath.PlanOver(vp);
+            float a = Mathf.Max(prevMid + GapTime(false) * vp - 0.5f + arc.Mid, prevMax - 1f - hw + vp * arc.clear1 + 0.05f);
+            a = Mathf.Max(a, Mathf.Max(minNext, prevMax + hw + 0.25f));
+            sim.AddObstacle(new Obstacle { type = ObType.Challenge, len = 1, lenMax = 1, x = a });
+            sim.AddCoin(a + 0.5f, arc.HeightOverMid + B.playerHeight * 0.5f);   // монетка всегда
+            prevMid = a + 0.5f - arc.Mid + arc.D;
+            prevMax = Mathf.Max(a - hw - vp * arc.clear0 + arc.D, a + 1f + hw + 0.05f);
+            lastEnd = prevMax;
         }
 
         void Place(PlanItem it, float vp, int cap)

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ToDoRun
 {
-    public enum ObType { Normal, Hanging, Retract, Growing }
+    public enum ObType { Normal, Hanging, Retract, Growing, Challenge }
     public enum ObState { Pending, Done, Failed, Grey }
 
     /// <summary>Задача на трассе. x — левый край, len — длина в клетках.</summary>
@@ -18,6 +18,7 @@ namespace ToDoRun
         public bool atCap;
         public bool epic;             // одним тапом не взять: нужен второй
         public bool announced;        // для обучения: впервые показан на экране
+        public bool jumpedOver;       // вызов: ноги прошли выше блока
         public bool ranOver;          // выдвижной: по нему пробежали, пока он был в полу (ачивка «Кайрос»)
 
         // выдвижной
@@ -30,7 +31,7 @@ namespace ToDoRun
         public float growTimer, growStep;
 
         public float End => x + len;
-        public bool IsGround => type != ObType.Hanging;
+        public bool IsAir => type == ObType.Hanging || type == ObType.Challenge;
 
         static GameBalance B => Balance.B;
 
@@ -98,6 +99,9 @@ namespace ToDoRun
             {
                 case ObType.Hanging:
                     y0 = B.hangBottom; y1 = 99f;   // цепи тоже чужие: сверху не перелететь
+                    break;
+                case ObType.Challenge:
+                    y0 = B.hangBottom; y1 = B.hangTop;   // без цепей: сверху можно
                     break;
                 case ObType.Retract:
                     if (height <= 0.001f) return false;

@@ -13,6 +13,8 @@ namespace ToDoRun
         public bool vibration = true;
         public string lang = "";
         public List<string> tutorials = new List<string>();
+        public bool personHit;        // последний встреченный человек поймал: перед следующим напомним
+        public int closedHints;       // сколько раз показано «Задача закрыта!» (первые три, дальше просто +SP)
         public List<string> ownedSkins = new List<string> { "office" };
         public string skin = "office";
 

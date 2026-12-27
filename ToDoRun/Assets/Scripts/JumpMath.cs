@@ -69,9 +69,10 @@ namespace ToDoRun
 
         public static JumpArc Single(float v) => Arc(v, -1f);
 
-        public static JumpArc Arc(float v, float t2)
+        /// <summary>overTop — высота, над которой считать участок «ноги выше блока» (0 — обычный блок на полу).</summary>
+        public static JumpArc Arc(float v, float t2, float overTop = 0f)
         {
-            float bh = B.blockHeight, vy = Vy(v);
+            float bh = overTop > 0f ? overTop : B.blockHeight, vy = Vy(v);
             var a = new JumpArc { v = v, t2 = t2, clear0 = RiseTo(0f, vy, bh) };
             float y = 0f, vv = vy, t = 0f;
             if (t2 >= 0f)
@@ -125,6 +126,19 @@ namespace ToDoRun
             }
             return Arc(v, Mathf.Lerp(Vy(v) / GUp, to, 0.8f));
         }
+
+        /// <summary>Прыжок поверх «вызова»: одинарный, если хватает высоты, иначе быстрый двойной.</summary>
+        public static JumpArc PlanOver(float v)
+        {
+            var one = Arc(v, -1f, B.hangTop);
+            return Slack(one, 1f) >= B.capWindowTime ? one : Arc(v, B.quickTapTime * 0.7f, B.hangTop);
+        }
+
+        /// <summary>Дофамин за «вызов».</summary>
+        public static float ChallengeGain => B.gainMax * B.gainSingleMul * B.challengeGainMul;
+
+        /// <summary>Дофамин премии за серию: как за задачу длины streakGainLength на этой скорости.</summary>
+        public static float StreakGain(float v) => B.streakGainLength <= 0 ? 0f : Gain(B.streakGainLength, v, B.streakGainLength > CapSingle(v));
 
         /// <summary>Окно уровня потолка: сверху вниз равными шагами.</summary>
         public static float Window(int level)

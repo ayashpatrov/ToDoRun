@@ -50,6 +50,7 @@ namespace ToDoRun
         public event Action<Obstacle> OnGrey, OnObstacleAdded, OnObstacleRemoved, OnFailHit;
         public event Action<Obstacle, int> OnShrink;   // задача укорочена; int — прежняя длина
         public event Action OnShrinkDone;
+        public event Action<Obstacle> OnChallengeSkipped;   // пробежал под вызовом
         public event Action<Person> OnPersonAdded, OnPersonRemoved, OnPersonHit, OnPersonPassed;
         public event Action<Coin> OnCoinAdded, OnCoinTaken, OnCoinRemoved;
         public event Action<bool> OnOverheat;
@@ -78,8 +79,21 @@ namespace ToDoRun
         public float PlannedSpeed()
         {
             float s = v;
-            foreach (var o in obstacles) if (o.state == ObState.Pending) s += o.plannedGain;
-            return Mathf.Min(vMax, s);
+            int st = streak;
+            foreach (var o in obstacles)
+            {
+                if (o.state != ObState.Pending) continue;
+                s = Mathf.Min(vMax, s + o.plannedGain);
+                s = PlanStreak(o, ref st, s);
+            }
+            return s;
+        }
+
+        /// <summary>Скорость после премии, если на этой задаче она придёт. Вызов в серию не идёт.</summary>
+        float PlanStreak(Obstacle o, ref int st, float s)
+        {
+            if (o.type == ObType.Challenge || B.streakLength <= 0 || ++st % B.streakLength != 0) return s;
+            return Mathf.Min(vMax, s + JumpMath.StreakGain(s));
         }
 
         public void Clear()
@@ -235,9 +249,16 @@ namespace ToDoRun
                     }
                     continue;
                 }
+                if (o.type == ObType.Challenge && l < o.End && r > o.x) o.jumpedOver = b >= B.hangTop;
                 if (l > o.End)
                 {
-                    if (invuln > 0) { o.state = ObState.Grey; OnGrey?.Invoke(o); }
+                    // вызов не взят: пробежал мимо — ничего не потерял
+                    if (invuln > 0 || (o.type == ObType.Challenge && !o.jumpedOver))
+                    {
+                        o.state = ObState.Grey;
+                        OnGrey?.Invoke(o);
+                        if (invuln <= 0 && o.type == ObType.Challenge) OnChallengeSkipped?.Invoke(o);
+                    }
                     else Success(o);
                 }
             }
@@ -332,13 +353,14 @@ namespace ToDoRun
             tasksDone++;
             score += o.len;
             maxTask = Mathf.Max(maxTask, o.len);
-            float gain = o.type == ObType.Hanging ? 0f : JumpMath.Gain(o.len, v, o.epic);
+            float gain = o.type == ObType.Hanging ? 0f : o.type == ObType.Challenge ? JumpMath.ChallengeGain : JumpMath.Gain(o.len, v, o.epic);
             v = Mathf.Min(vMax, v + gain);
             peakV = Mathf.Max(peakV, v);
             OnSuccess?.Invoke(o, gain);
-            streak++;
-            if (B.streakLength > 0 && streak % B.streakLength == 0)
+            if (o.type != ObType.Challenge && B.streakLength > 0 && ++streak % B.streakLength == 0)
             {
+                v = Mathf.Min(vMax, v + JumpMath.StreakGain(v));
+                peakV = Mathf.Max(peakV, v);
                 coinsRun += B.streakReward;
                 OnStreak?.Invoke(B.streakReward);
             }
@@ -393,6 +415,7 @@ namespace ToDoRun
             float vp = v;
             float front = px + hw + 0.05f;
             bool any = false;
+            int st = streak;
             foreach (var o in obstacles)
             {
                 if (o.state != ObState.Pending || o.x < front) continue;
@@ -431,6 +454,12 @@ namespace ToDoRun
                     any = true;
                     OnShrink?.Invoke(o, Mathf.Max(oldLen, oldMax));
                 }
+                if (o.type == ObType.Challenge)
+                {
+                    // монетка — на высоту прыжка при новой скорости
+                    foreach (var c in coins)
+                        if (!c.taken && c.x > o.x && c.x < o.End) c.y = Mathf.Min(c.y, JumpMath.PlanOver(vp).HeightOverMid + B.playerHeight * 0.5f);
+                }
                 if (o.type == ObType.Normal || o.type == ObType.Growing || (o.type == ObType.Retract && !o.synced))
                 {
                     // монетка над задачей — на высоту новой дуги
@@ -443,8 +472,9 @@ namespace ToDoRun
                     }
                 }
                 o.atCap = o.type == ObType.Normal && o.len >= cap;
-                o.plannedGain = o.type == ObType.Hanging ? 0f : JumpMath.Gain(o.lenMax, vp, o.epic);
+                o.plannedGain = o.IsAir ? 0f : JumpMath.Gain(o.lenMax, vp, o.epic);
                 vp = Mathf.Min(vMax, vp + o.plannedGain);
+                vp = PlanStreak(o, ref st, vp);
             }
             if (any) OnShrinkDone?.Invoke();
         }

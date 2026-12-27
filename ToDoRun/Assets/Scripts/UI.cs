@@ -193,7 +193,7 @@ namespace ToDoRun
         Text recordLabel;
         readonly Text[] personLabels = new Text[4];
         float recordX = -1;
-        Text menuWallet, hudScore, hudCoins, priceTag, countdownText, dialogText, dialogYesLabel, toastText, floatText;
+        Text menuWallet, hudScore, hudCoins, priceTag, countdownText, dialogText, dialogYesLabel, toastText, floatText, closedText;
         Image toastBg, barFill, barOver, barMarker, priceBg;
         RectTransform barRect;
         Text epiScore, epiBest, epiQuote, epiCoins;
@@ -209,7 +209,8 @@ namespace ToDoRun
         Image[] achChecks;
         RectTransform achContent;
         ScrollRect achScroll;
-        float toastT, floatT;
+        float toastT, floatT, closedT, closedDur;
+        bool toastUrgent;
         Vector3 floatWorld;
         int shopIndex;
         float previewT;
@@ -695,6 +696,10 @@ namespace ToDoRun
             floatText = UIKit.Txt(root, "float", "", UIKit.F16, TextAnchor.LowerCenter, UIKit.Cream, true, true);
             floatText.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0), Vector2.zero, new Vector2(220, 16));
             floatText.gameObject.SetActive(false);
+
+            closedText = UIKit.Txt(root, "closed", "", UIKit.F8, TextAnchor.MiddleCenter, Color.white);
+            closedText.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(220, 16));
+            closedText.gameObject.SetActive(false);
         }
 
         // ---------------- показ ----------------
@@ -723,6 +728,7 @@ namespace ToDoRun
                     break;
             }
             if (s == UIScreen.Menu || s == UIScreen.Shop) floatText.gameObject.SetActive(false);
+            if (!screens[UIScreen.Hud].activeSelf) { closedT = 0; closedText.gameObject.SetActive(false); }
         }
 
         public UIScreen Current => current;
@@ -834,6 +840,17 @@ namespace ToDoRun
             if (recordLabel != null) recordLabel.text = Loc.F("record_marker", score);
         }
 
+        /// <summary>Подсказка, которая нужна прямо сейчас: показать вместо текущей. Прерванную обычную — вернуть в очередь, прерванная срочная уже устарела.</summary>
+        public void ToastNow(string msg)
+        {
+            if (toastT > 1.5f && !toastUrgent) toasts.Enqueue(new KeyValuePair<string, Color>(toastText.text, toastText.color));
+            toastText.text = msg;
+            toastText.color = UIKit.Cream;
+            toastBg.gameObject.SetActive(true);
+            toastT = 3.2f;
+            toastUrgent = true;
+        }
+
         public void Toast(string msg)
         {
             if (string.IsNullOrEmpty(msg)) return;
@@ -884,13 +901,22 @@ namespace ToDoRun
             achQueue.Enqueue("✓ " + Loc.F("ach_unlocked", d.Name));
         }
 
-        public void FloatLine(string msg, Vector3 world)
+        public void FloatLine(string msg, Vector3 world, Color? color = null)
         {
             if (string.IsNullOrEmpty(msg)) return;
             floatText.text = msg;
+            floatText.color = color ?? UIKit.Cream;
             floatText.gameObject.SetActive(true);
             floatT = Balance.B.lineDuration;
             floatWorld = world;
+        }
+
+        /// <summary>Задача закрыта: «+N SP» над головой персонажа. Реплики — ещё выше, не мешают.</summary>
+        public void ClosedPop(string msg, float duration)
+        {
+            closedText.text = msg;
+            closedText.gameObject.SetActive(true);
+            closedT = closedDur = duration;
         }
 
         public void SetMenuWallet(int coins) { if (menuWallet != null) menuWallet.text = "⦿ " + coins; }
@@ -987,6 +1013,7 @@ namespace ToDoRun
                 toastText.color = tq.Value;
                 toastBg.gameObject.SetActive(true);
                 toastT = 3.2f;
+                toastUrgent = false;
             }
 
             // список ачивок: в покое прижать к целому пикселю, чтобы шрифт не мылился
@@ -1021,12 +1048,24 @@ namespace ToDoRun
                 achT = 3.2f;
             }
 
+            // «задача закрыта» над головой, под репликой
+            if (closedT > 0)
+            {
+                closedT -= dt;
+                float k = 1f - closedT / closedDur;
+                Vector2 cp = WorldToCanvas(new Vector3(sim.px, sim.py + 1.25f + k * 0.2f, 0));
+                cp.x = Mathf.Max(cp.x, (closedText.preferredWidth - root.rect.width) * 0.5f + 4f);
+                closedText.rectTransform.anchoredPosition = cp;
+                var c = closedText.color; c.a = Mathf.Clamp01(closedT / 0.25f); closedText.color = c;
+                if (closedT <= 0) closedText.gameObject.SetActive(false);
+            }
+
             // реплика над персонажем
             if (floatT > 0)
             {
                 floatT -= dt;
                 float k = 1f - floatT / Balance.B.lineDuration;
-                var pos = new Vector3(sim.px, sim.py + 1.6f + k * 0.8f, 0);
+                var pos = new Vector3(sim.px, sim.py + 1.8f + k * 0.8f, 0);
                 Vector2 fp = WorldToCanvas(pos);
                 // не вылезать за края экрана: персонаж стоит у левого края
                 float half = root.rect.width * 0.5f - floatText.rectTransform.sizeDelta.x * 0.5f - 4f;

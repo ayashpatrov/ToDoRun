@@ -107,7 +107,18 @@ namespace ToDoRun
             Sim.OnSuccess += (o, gain) =>
             {
                 audioMgr.Play("tick", 0.5f);
+                if (Save.D.closedHints < 3)
+                {
+                    Save.D.closedHints++;
+                    UI.ClosedPop(Loc.F("t_closed", o.len), 1.4f);
+                }
+                else UI.ClosedPop($"+{o.len} SP", 0.7f);
                 if (o.type == ObType.Hanging) TryLine("hanging_pass");
+                else if (o.type == ObType.Challenge)
+                {
+                    audioMgr.Play("coin", 0.6f, 1.4f);
+                    TryLine("challenge_pass", true);
+                }
                 else if (o.type == ObType.Retract && o.ranOver) TryLine("retract_pass");
                 else
                 {
@@ -121,6 +132,7 @@ namespace ToDoRun
             Sim.OnFailHit += o =>
             {
                 audioMgr.Play("fail", 0.8f);
+                if (o.type == ObType.Challenge) TryLine("challenge_fail", true);
                 if (bot.enabled && bot.sigma <= 0f)   // безошибочный бот ошибся — возможно, место непроходимо
                 {
                     var prev = Sim.obstacles.FindLast(q => q.x < o.x);
@@ -129,6 +141,7 @@ namespace ToDoRun
                 }
                 Haptics.Vibrate(B.failVibrateMs);
             };
+            Sim.OnChallengeSkipped += o => TryLine("challenge_skip", true);
             Sim.OnShrinkDone += () =>
             {
                 audioMgr.Play("grind", 0.35f);
@@ -168,20 +181,25 @@ namespace ToDoRun
             };
             Sim.OnPersonHit += p =>
             {
+                Save.D.personHit = true;
                 bool dept = p.kind == PersonKind.Dept;
                 audioMgr.Play("fail", 0.8f, dept ? 0.6f : 0.8f);
                 if (dept) audioMgr.Play("boom", 0.6f);
                 Haptics.Vibrate(B.failVibrateMs);
                 TryLine("hit_" + p.kind.ToString().ToLowerInvariant(), true);
             };
-            Sim.OnPersonPassed += p => TryLine("person_pass");
+            Sim.OnPersonPassed += p =>
+            {
+                Save.D.personHit = false;
+                TryLine("person_pass");
+            };
             Sim.OnStreak += reward =>
             {
                 audioMgr.Play("coin", 0.9f, 1.2f);
                 Save.D.coins += reward;
                 Save.D.coinsEarned += reward;
                 var line = Lines.Get("bonus") ?? "+{0} ⦿";
-                UI.FloatLine(line.Replace("{0}", reward.ToString()), new Vector3(Sim.px, Sim.py + 1.6f, 0));
+                UI.FloatLine(line.Replace("{0}", reward.ToString()), new Vector3(Sim.px, Sim.py + 1.6f, 0), UIKit.Gold);
                 lineCooldown = B.lineCooldown;
             };
             Sim.OnFinish += () =>
@@ -508,9 +526,10 @@ namespace ToDoRun
             {
                 if (o.announced || o.x > Sim.viewRight - 2f) continue;
                 o.announced = true;
-                if (o.epic && o.type == ObType.Normal) Tutorial("t_epic");
-                if (o.type == ObType.Hanging) Tutorial("t_hanging");
-                else if (o.type == ObType.Retract) Tutorial("t_retract");
+                if (o.epic && o.type == ObType.Normal) Tutorial("t_epic", true);
+                if (o.type == ObType.Hanging) Tutorial("t_hanging", true);
+                else if (o.type == ObType.Challenge) Tutorial("t_challenge", true);
+                else if (o.type == ObType.Retract) Tutorial("t_retract", true);
             }
         }
 
@@ -520,7 +539,11 @@ namespace ToDoRun
             {
                 if (p.announced || p.X(Sim.px) > Sim.viewRight - 1f) continue;
                 p.announced = true;
-                Tutorial(p.kind == PersonKind.Dept ? "t_dept" : "t_people");
+                // в первый раз и каждый раз, когда предыдущий человек поймал игрока
+                string key = p.kind == PersonKind.Dept ? "t_dept" : "t_people";
+                bool first = !Save.D.tutorials.Contains(key);
+                if (first) Save.D.tutorials.Add(key);
+                if (first || Save.D.personHit) UI.ToastNow(Loc.T(key));
             }
         }
 
@@ -559,11 +582,13 @@ namespace ToDoRun
 
         // ---------------- обучение и реплики ----------------
 
-        void Tutorial(string key)
+        /// <summary>now — подсказка про то, что уже на экране: в очереди она опоздает.</summary>
+        void Tutorial(string key, bool now = false)
         {
             if (Save.D.tutorials.Contains(key)) return;
             Save.D.tutorials.Add(key);
-            UI.Toast(Loc.T(key));
+            if (now) UI.ToastNow(Loc.T(key));
+            else UI.Toast(Loc.T(key));
         }
 
         void TryLine(string key, bool important = false)
@@ -658,7 +683,7 @@ namespace ToDoRun
             {
                 foreach (var o in Sim.obstacles)
                 {
-                    if (o.state != ObState.Pending) continue;
+                    if (o.state != ObState.Pending || o.type == ObType.Challenge) continue;
                     cum += Mathf.Max(o.len, o.lenMax);
                     if (cum > recordScore) { target = o.x + Mathf.Max(o.len, o.lenMax) + 0.7f; break; }
                 }

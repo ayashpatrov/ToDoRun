@@ -360,6 +360,7 @@ def gen_blocks():
     block('blk_hanging', '#F2C6D8', '#9A5D78', '#FFE6F0', '#D79AB5')
     block('blk_retract', '#BDEAF0', '#4E8E99', '#E6FBFF', '#8CC6CF')
     block('blk_growing', '#F7D7A8', '#A8743A', '#FFF0D9', '#D9AE73')
+    block('blk_challenge', '#FFD84A', '#A86A10', '#FFF6C0', '#E0A82C')
 
     def box(name, inner, mark):
         im = Img(8, 8)

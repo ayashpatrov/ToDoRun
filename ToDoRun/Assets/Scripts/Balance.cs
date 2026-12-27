@@ -65,6 +65,17 @@ namespace ToDoRun
         public float hangTop = 2.25f;
         public int hangMinLen = 1;
         public int hangMaxLen = 4;
+        [Tooltip("Первый висящий блок — задача с номером из этого промежутка; дальше они идут с unlockHanging")]
+        public int firstHangingFrom = 8;
+        public int firstHangingTo = 10;
+
+        [Header("Вызов: висит без цепей, можно перелететь сверху или пробежать мимо")]
+        public int unlockChallenge = 25;
+        public float challengeChance = 0.12f;
+        [Tooltip("Не чаще, чем раз в столько задач")]
+        public int challengeMinTasks = 6;
+        [Tooltip("Во сколько раз дофамина больше, чем за самую большую задачу на один тап")]
+        public float challengeGainMul = 2f;
 
         [Header("Выдвижной блок")]
         public float retractUp = 0.8f;
@@ -126,6 +137,8 @@ namespace ToDoRun
         [Tooltip("Каждые N задач подряд без провала")]
         public int streakLength = 15;
         public int streakReward = 2;
+        [Tooltip("Премия даёт дофамина как задача такой длины на текущей скорости")]
+        public int streakGainLength = 6;
 
         [Header("Финал")]
         [Tooltip("Секунда забега, на которой игра пройдена (0 — финала нет)")]

@@ -110,7 +110,11 @@ namespace ToDoRun
                 fx.Burst(new Vector2(c.x, c.y), new Color(1f, 0.85f, 0.25f), 10, 4f, true);
                 if (coinViews.TryGetValue(c, out var sr)) sr.enabled = false;
             };
-            sim.OnSuccess += (o, g) => { if (obViews.TryGetValue(o, out var v)) v.flash = 0.15f; };
+            sim.OnSuccess += (o, g) =>
+            {
+                if (obViews.TryGetValue(o, out var v)) v.flash = 0.15f;
+                if (o.type == ObType.Challenge) fx.Burst(new Vector2(sim.px, sim.py + 0.5f), new Color(1f, 0.85f, 0.25f), 24, 5f, true);
+            };
             sim.OnFailHit += o => Collapse(o, true);
             sim.OnShrink += (o, oldLen) =>
             {
@@ -169,6 +173,7 @@ namespace ToDoRun
             string spr = o.type switch
             {
                 ObType.Hanging => "blk_hanging",
+                ObType.Challenge => "blk_challenge",
                 ObType.Retract => "blk_retract",
                 ObType.Growing => "blk_growing",
                 _ => o.epic ? "blk_epic" : "blk_normal",
@@ -225,11 +230,12 @@ namespace ToDoRun
             v.body.enabled = false;
             v.chainL.enabled = v.chainR.enabled = false;
             v.arrow.enabled = false;
-            float y0 = o.type == ObType.Hanging ? B.hangBottom : 0f;
+            float y0 = o.IsAir ? B.hangBottom : 0f;
             float h = o.type == ObType.Retract ? o.height : 1f;
             Color c = o.type switch
             {
                 ObType.Hanging => new Color(0.95f, 0.75f, 0.85f),
+                ObType.Challenge => new Color(1f, 0.88f, 0.54f),
                 ObType.Retract => new Color(0.74f, 0.92f, 0.95f),
                 ObType.Growing => new Color(0.97f, 0.84f, 0.66f),
                 _ => o.epic ? new Color(0.80f, 0.68f, 0.98f) : new Color(0.93f, 0.90f, 0.84f),
@@ -434,7 +440,7 @@ namespace ToDoRun
             {
                 var o = kv.Key;
                 var v = kv.Value;
-                float yBase = o.type == ObType.Hanging ? B.hangBottom : (o.type == ObType.Retract ? o.height - 1f : 0f);
+                float yBase = o.IsAir ? B.hangBottom : (o.type == ObType.Retract ? o.height - 1f : 0f);
                 v.go.transform.position = Vector3.zero;
                 if (!v.collapsed)
                 {

@@ -43,7 +43,9 @@ shop_buy = Buy
 shop_wear = Wear
 shop_worn = Worn
 
-t_jump = Space / tap to jump
+t_jump = Jump over a task to close it\nSpace / tap
+t_closed = Task closed! +{0} SP
+t_challenge = Jump over it for ×2 dopamine\nOr just run under it
 t_land = Don't land on tasks
 t_ceiling = The ceiling went down. Touch it in a jump and it's over
 t_overheat = Too fast for this window. Don't jump, or raise the ceiling

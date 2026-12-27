@@ -13,6 +13,7 @@ namespace ToDoRun
     ///   -botspam apex      всегда жать второй тап (quick|apex|late)
     ///   -set имя=число,…   подменить числа GameBalance
     ///   -runs 50           сыграть N забегов, записать итоги в лог и выйти
+    ///   -botskip           бот пробегает под «вызовами»
     ///   -wallet 100        стартовый кошелёк (только для теста)
     /// В обычной игре ничего не делает.
     /// </summary>
@@ -30,6 +31,7 @@ namespace ToDoRun
         float personX;
         int peopleHits;
         float tapAt = -1f;            // когда жать второй тап, с после отрыва
+        public bool skipChallenge;    // пробегать под «вызовами»
         public string spam;           // quick|apex|late: жать второй тап всегда, даже когда не нужно
         readonly System.Random rng = new System.Random(1);
         readonly StringBuilder report = new StringBuilder();
@@ -57,6 +59,7 @@ namespace ToDoRun
                         }
                         break;
                     case "-botspam": bot.spam = next; break;
+                    case "-botskip": bot.skipChallenge = true; break;
                     case "-botraise": bot.raise = true; break;
                     case "-simspeed": int.TryParse(next, out bot.simSpeed); break;
                     case "-runs": int.TryParse(next, out bot.runs); break;
@@ -96,6 +99,7 @@ namespace ToDoRun
             foreach (var o in sim.obstacles)
             {
                 if (o.state != ObState.Pending || o.End < sim.px - hw) continue;
+                if (o.type == ObType.Challenge && (skipChallenge || JumpMath.PlanOver(sim.v).top > sim.CeilY - B.playerHeight - 0.1f - sigma * 12f)) continue;
                 if (next == null || o.x < next.x) next = o;
             }
             // человек навстречу раньше ближайшей задачи — перепрыгиваем его
@@ -121,7 +125,7 @@ namespace ToDoRun
             if (targetOb != next)
             {
                 targetOb = next;
-                arc = JumpMath.Plan(sim.v, next.lenMax, sim.CeilY - B.playerHeight - 0.1f - sigma * 12f);   // чем хуже чувство ритма, тем дальше держится от потолка
+                arc = next.type == ObType.Challenge ? JumpMath.PlanOver(sim.v) : JumpMath.Plan(sim.v, next.lenMax, sim.CeilY - B.playerHeight - 0.1f - sigma * 12f);   // чем хуже чувство ритма, тем дальше держится от потолка
                 float xtMid = next.x + next.lenMax * 0.5f - arc.Mid;
                 targetX = xtMid + Gauss() * sigma * sim.v;
             }

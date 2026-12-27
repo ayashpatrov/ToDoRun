@@ -46,6 +46,12 @@ MonoBehaviour:
   hangTop: 2.25
   hangMinLen: 1
   hangMaxLen: 4
+  firstHangingFrom: 8
+  firstHangingTo: 10
+  unlockChallenge: 25
+  challengeChance: 0.12
+  challengeMinTasks: 6
+  challengeGainMul: 2
   retractUp: 0.8
   retractMove: 0.2
   retractDownMin: 0.8
@@ -90,6 +96,7 @@ MonoBehaviour:
   coinSize: 0.6
   streakLength: 15
   streakReward: 2
+  streakGainLength: 6
   finishTime: 300
   finishPause: 2
   raiseBasePrice: 10
