@@ -82,7 +82,7 @@ namespace ToDoRun
                 if (o.type == ObType.Hanging && ++hangingPassed >= 20) Unlock("not_my_zone");
                 if (o.type == ObType.Growing) Unlock("creative");
                 if (o.type == ObType.Retract && o.ranOver) Unlock("kairos");
-                if (Save.D.totalScore + sim.score >= 1000) Unlock("workaholic");
+                if (Save.D.totalScore + sim.score >= 10000) Unlock("workaholic");
             };
             sim.OnFailHit += o =>
             {
@@ -135,7 +135,7 @@ namespace ToDoRun
             if (d.games >= 25) Unlock("dolphin_silver");
             if (d.games >= 100) Unlock("veteran");
             if (d.games >= 300) Unlock("dolphin_diamond");
-            if (d.totalScore >= 1000) Unlock("workaholic");
+            if (d.totalScore >= 10000) Unlock("workaholic");
         }
 
         public static void SkinBought(string id)

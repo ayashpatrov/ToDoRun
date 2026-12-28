@@ -176,7 +176,7 @@ namespace ToDoRun
         public bool record;
     }
 
-    public enum UIScreen { None, Menu, Options, Stats, Shop, Hud, Pause, Dialog, Countdown, Epitaph, Credits, Achievements, Final }
+    public enum UIScreen { None, Menu, Options, Stats, Shop, Hud, Pause, Countdown, Epitaph, Credits, Achievements, Final }
 
     /// <summary>Все экраны игры (спека, раздел 9). Строится кодом, перестраивается при смене языка.</summary>
     public class UIRoot : MonoBehaviour
@@ -193,8 +193,8 @@ namespace ToDoRun
         Text recordLabel;
         readonly Text[] personLabels = new Text[4];
         float recordX = -1;
-        Text menuWallet, hudScore, hudCoins, priceTag, countdownText, dialogText, dialogYesLabel, toastText, floatText, closedText;
-        Image toastBg, barFill, barOver, barMarker, priceBg;
+        Text menuWallet, hudScore, hudCoins, priceTag, raiseLabel, countdownText, toastText, floatText, closedText;
+        Image toastBg, barFill, barOver, barMarker, priceBg, raiseBtn;
         RectTransform barRect;
         Text epiScore, epiBest, epiQuote, epiCoins;
         static readonly Color TombInk = new Color(0.25f, 0.25f, 0.28f);   // «выдолбленный» тёмно-серый
@@ -277,7 +277,6 @@ namespace ToDoRun
             BuildAchievements();
             BuildShop();
             BuildPause();
-            BuildDialog();
             BuildCountdown();
             BuildEpitaph();
             BuildFinal();
@@ -570,6 +569,15 @@ namespace ToDoRun
             priceBg.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(60, 18));
             priceTag = UIKit.Txt(priceBg.transform, "price", "", UIKit.F16, TextAnchor.MiddleCenter, UIKit.Gold, false, true);
             priceTag.rectTransform.Stretch();
+
+            // подъём потолка: слева вверху, подальше от прыгающего пальца. Нажатие ловит Game.Pointer
+            raiseBtn = UIKit.Img(s, "raise", "ui_button_p", Color.white, true, true);
+            raiseBtn.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, -25), new Vector2(76, 28));
+            raiseLabel = UIKit.Txt(raiseBtn.transform, "label", "", UIKit.F16, TextAnchor.MiddleCenter, UIKit.Cream, false);
+            raiseLabel.rectTransform.Stretch();
+            raiseLabel.rectTransform.offsetMin = new Vector2(2, 2);
+            raiseLabel.rectTransform.offsetMax = new Vector2(-2, 0);
+            raiseBtn.gameObject.SetActive(false);
         }
 
         void BuildPause()
@@ -583,19 +591,6 @@ namespace ToDoRun
             var again = UIKit.Btn(p, "restart", Loc.T("pause_restart"), new Vector2(140, 20), game.NewGame);
             ((RectTransform)again.transform).Top(0, 59, 140, 20);
             BottomBtn(p, "menu", Loc.T("pause_menu"), new Vector2(140, 20), game.QuitToMenu);
-        }
-
-        void BuildDialog()
-        {
-            var s = Screen(UIScreen.Dialog).transform;
-            UIKit.Blocker(s, 0.6f);
-            var p = UIKit.Panel(s, "panel", new Vector2(288, 92)).transform;
-            dialogText = UIKit.Txt(p, "text", Loc.T("dialog_raise"), UIKit.F16, TextAnchor.UpperCenter, UIKit.Cream, true);
-            dialogText.rectTransform.Top(0, 10, 268, 40);
-            // «Да» справа — под правый палец, «Нет» слева
-            BottomBtn(p, "no", Loc.T("dialog_no"), new Vector2(110, 20), game.CancelRaise, -66);
-            var yes = BottomBtn(p, "yes", "", new Vector2(126, 24), game.ConfirmRaise, 62, true);
-            dialogYesLabel = yes.GetComponentInChildren<Text>();
         }
 
         void BuildCountdown()
@@ -709,7 +704,7 @@ namespace ToDoRun
             current = s;
             foreach (var kv in screens)
             {
-                bool on = kv.Key == s || (kv.Key == UIScreen.Hud && (s == UIScreen.Hud || s == UIScreen.Pause || s == UIScreen.Dialog || s == UIScreen.Countdown));
+                bool on = kv.Key == s || (kv.Key == UIScreen.Hud && (s == UIScreen.Hud || s == UIScreen.Pause || s == UIScreen.Countdown));
                 kv.Value.SetActive(on);
             }
             switch (s)
@@ -723,9 +718,6 @@ namespace ToDoRun
                     achScroll.velocity = Vector2.zero;
                     break;
                 case UIScreen.Shop: shopIndex = Skins.IndexOf(Save.D.skin); RefreshShop(); break;
-                case UIScreen.Dialog:
-                    dialogYesLabel.text = Loc.F("dialog_yes", game.Sim.RaisePrice);
-                    break;
             }
             if (s == UIScreen.Menu || s == UIScreen.Shop) floatText.gameObject.SetActive(false);
             if (!screens[UIScreen.Hud].activeSelf) { closedT = 0; closedText.gameObject.SetActive(false); }
@@ -958,35 +950,34 @@ namespace ToDoRun
                 hudCoins.text = "⦿ " + shown;
                 hudCoins.color = coinRoll > 0 ? Color.white : UIKit.Gold;
                 float d = sim.Dopamine;
-                float fit = sim.DopamineOf(sim.VFit);
-                bool showMarker = sim.VFit < sim.vMax;
-                float fillW = BarW * d;
-                if (sim.overheated && showMarker)
-                {
-                    barFill.rectTransform.sizeDelta = new Vector2(BarW * fit, 6);
-                    barOver.rectTransform.anchoredPosition = new Vector2(2 + BarW * fit, 0);
-                    barOver.rectTransform.sizeDelta = new Vector2(Mathf.Max(0, fillW - BarW * fit), 6);
-                    barOver.enabled = true;
-                }
-                else
-                {
-                    barFill.rectTransform.sizeDelta = new Vector2(fillW, 6);
-                    barOver.enabled = false;
-                }
+                // метка: выше неё самый высокий прыжок (второй тап у вершины) бьёт в потолок
+                float vSafe = JumpMath.VFitApex(sim.level);
+                float fit = sim.DopamineOf(vSafe);
+                bool showMarker = vSafe < sim.vMax;
+                barFill.rectTransform.sizeDelta = new Vector2(BarW * Mathf.Min(d, fit), 6);
+                barOver.enabled = d > fit;
+                barOver.rectTransform.anchoredPosition = new Vector2(2 + BarW * fit, 0);
+                barOver.rectTransform.sizeDelta = new Vector2(BarW * Mathf.Max(0f, d - fit), 6);
                 barFill.color = Color.Lerp(new Color(0.55f, 0.5f, 0.45f), new Color(1f, 0.35f, 0.75f), d);
                 barMarker.enabled = showMarker && sim.Playing;
                 barMarker.rectTransform.anchoredPosition = new Vector2(2 + BarW * fit, 0);
 
-                bool showPrice = sim.Playing && sim.level < Balance.B.ceilingLevels;
+                // хватает монет — кнопка, не хватает — серый ценник на стене
+                bool canRaise = sim.CanRaise(Save.D.coins);
+                raiseBtn.gameObject.SetActive(canRaise);
+                if (canRaise)
+                {
+                    raiseLabel.text = "⬆ " + sim.RaisePrice + " ⦿";
+                    bool blink = sim.overheated || sim.level <= 2;
+                    float a = blink ? 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 10f) : 1f;
+                    raiseBtn.color = new Color(a, a, a, 1f);
+                }
+                bool showPrice = sim.Playing && sim.level < Balance.B.ceilingLevels && !canRaise;
                 priceBg.gameObject.SetActive(showPrice);
                 if (showPrice)
                 {
-                    int price = sim.RaisePrice;
-                    bool can = Save.D.coins >= price;
-                    priceTag.text = "⬆ " + price + " ⦿";
-                    bool blink = can && (sim.overheated || sim.level <= 2);
-                    float a = blink ? (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 10f)) : 1f;
-                    priceTag.color = can ? new Color(UIKit.Gold.r, UIKit.Gold.g, UIKit.Gold.b, 0.3f + 0.7f * a) : new Color(0.6f, 0.6f, 0.6f, 0.8f);
+                    priceTag.text = "⬆ " + sim.RaisePrice + " ⦿";
+                    priceTag.color = new Color(0.6f, 0.6f, 0.6f, 0.8f);
                     priceBg.rectTransform.anchoredPosition = WorldToCanvas(game.World.WallCenterWorld);
                 }
             }
@@ -998,8 +989,8 @@ namespace ToDoRun
                 shopPreview.sprite = sk.run[(int)(previewT * 8f) % 4];
             }
 
-            // тосты обучения и ачивок; на паузе и в диалоге ждут, чтобы не лезть поверх панели
-            bool toastHold = current == UIScreen.Pause || current == UIScreen.Dialog;
+            // тосты обучения и ачивок; на паузе ждут, чтобы не лезть поверх панели
+            bool toastHold = current == UIScreen.Pause;
             if (toastT > 0) toastBg.gameObject.SetActive(!toastHold);
             if (!toastHold && toastT > 0)
             {
@@ -1035,7 +1026,7 @@ namespace ToDoRun
             // плашка ачивки
             if (achT > 0)
             {
-                bool hold = current == UIScreen.Pause || current == UIScreen.Dialog;
+                bool hold = current == UIScreen.Pause;
                 achBanner.gameObject.SetActive(!hold);
                 if (!hold) { LayoutAchBanner(); achT -= dt; }
                 if (achT <= 0) achBanner.gameObject.SetActive(false);
@@ -1075,6 +1066,9 @@ namespace ToDoRun
                 if (floatT <= 0) floatText.gameObject.SetActive(false);
             }
         }
+
+        public bool OnRaiseButton(Vector2 screenPos) =>
+            raiseBtn.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(raiseBtn.rectTransform, screenPos, null);
 
         public bool PointerOverUI(int pointerId)
         {

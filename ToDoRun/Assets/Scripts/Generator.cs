@@ -62,7 +62,11 @@ namespace ToDoRun
             while (lastEnd < untilX && guard++ < 32) PlanNext();
         }
 
-        float GapTime(bool combo)
+        /// <summary>Пауза на земле между задачами: чем больше дофамина, тем она короче.</summary>
+        float GapTime(bool combo, float vp) =>
+            BaseGap(combo) * Mathf.Lerp(B.gapSlowMul, B.gapFastMul, sim.DopamineOf(vp));
+
+        float BaseGap(bool combo)
         {
             var g = B.gapTimes;
             if (g == null || g.Length == 0) return 0.3f;
@@ -195,7 +199,7 @@ namespace ToDoRun
             var kind = (PersonKind)RI(0, kinds - 1);
             if (kind == lastKind) kind = (PersonKind)(((int)kind + 1) % kinds);   // не один и тот же дважды подряд
             lastKind = kind;
-            float a = JumpSpot(1f, GapTime(false), vp, out prevMid, out prevMax);
+            float a = JumpSpot(1f, GapTime(false, vp), vp, out prevMid, out prevMax);
             var p = new Person { kind = kind, meet = a + 0.5f };
             minNext = p.meet + B.peopleWalkRatio * B.peopleWalkFrom + 0.8f;       // стоит до выхода, не внутри блока
             lastEnd = Mathf.Max(prevMax, minNext);
@@ -211,7 +215,7 @@ namespace ToDoRun
             lastChallenge = n;
             float hw = B.playerWidth * 0.5f;
             var arc = JumpMath.PlanOver(vp);
-            float a = Mathf.Max(prevMid + GapTime(false) * vp - 0.5f + arc.Mid, prevMax - 1f - hw + vp * arc.clear1 + 0.05f);
+            float a = Mathf.Max(prevMid + GapTime(false, vp) * vp - 0.5f + arc.Mid, prevMax - 1f - hw + vp * arc.clear1 + 0.05f);
             a = Mathf.Max(a, Mathf.Max(minNext, prevMax + hw + 0.25f));
             sim.AddObstacle(new Obstacle { type = ObType.Challenge, len = 1, lenMax = 1, x = a });
             sim.AddCoin(a + 0.5f, arc.HeightOverMid + B.playerHeight * 0.5f);   // монетка всегда
@@ -222,7 +226,7 @@ namespace ToDoRun
 
         void Place(PlanItem it, float vp, int cap)
         {
-            float tg = GapTime(it.combo);
+            float tg = GapTime(it.combo, vp);
             float hw = B.playerWidth * 0.5f;
 
             var ob = new Obstacle { type = it.type, len = it.len, lenMax = Mathf.Max(it.len, it.lenMax) };

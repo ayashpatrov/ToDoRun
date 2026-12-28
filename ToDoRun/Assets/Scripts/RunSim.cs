@@ -22,7 +22,7 @@ namespace ToDoRun
         public float airT;            // секунд с отрыва
         public bool airJumped;        // второй тап уже потрачен
         public int level;
-        public float invuln, buffer, stumble;
+        public float invuln, buffer, stumble, brake;
         public int pendingDrops;      // провалы в воздухе: потолок опустится при приземлении
 
         public int score, tasksDone, tasksFailed, maxTask, coinsRun;
@@ -70,6 +70,12 @@ namespace ToDoRun
         public float InitCeilY => B.playerHeight + JumpMath.Window(B.ceilingLevels);
         public float Dopamine => Mathf.Clamp01((v - v0) / (vMax - v0));
         public float DopamineOf(float speed) => Mathf.Clamp01((speed - v0) / (vMax - v0));
+        /// <summary>
+        /// С какой скоростью персонаж бежит прямо сейчас. Сразу после провала — рывок торможения,
+        /// на сам дофамин (v) он не влияет и кончается раньше неуязвимости.
+        /// </summary>
+        public float RunV => brake <= 0f ? v
+            : v * Mathf.Lerp(1f, B.brakeMul, brake / Mathf.Max(0.01f, B.brakeRecover));
         public float VFit => JumpMath.VFit(level);
         public int RaisePrice => B.raiseBasePrice * Mathf.RoundToInt(Mathf.Pow(B.raisePriceMultiplier, raises));
         public bool Playing => !idle && alive;
@@ -116,7 +122,7 @@ namespace ToDoRun
             level = B.ceilingLevels;
             overheated = false;
             phase = DeathPhase.None;
-            invuln = stumble = buffer = 0;
+            invuln = stumble = buffer = brake = 0;
         }
 
         public void StartRun(int seed)
@@ -124,13 +130,13 @@ namespace ToDoRun
             Clear();
             idle = false;
             alive = true;
-            px = 0; py = 0; vy = 0; v = v0;
+            px = 0; py = 0; vy = 0; v = Mathf.Lerp(v0, vMax, B.startDopamine);
             grounded = true;
             level = B.ceilingLevels;
-            invuln = buffer = stumble = 0;
+            invuln = buffer = stumble = brake = 0;
             pendingDrops = 0;
             score = tasksDone = tasksFailed = maxTask = coinsRun = 0;
-            time = 0; peakV = v0;
+            time = 0; peakV = v;
             raises = 0; streak = 0; peopleHit = 0;
             overheated = false; reachedMax = false;
             cause = DeathCause.None;
@@ -200,12 +206,13 @@ namespace ToDoRun
             if (invuln > 0) invuln -= dt;
             if (buffer > 0) buffer -= dt;
             if (stumble > 0) stumble -= dt;
+            if (brake > 0) brake -= dt;
 
             if (grounded && buffer > 0) Jump();
             else if (!grounded && !airJumped && buffer > 0) AirJump();
             if (!grounded) airT += dt;
 
-            px += v * dt;
+            px += RunV * dt;
             if (!grounded)
             {
                 vy -= JumpMath.Gravity(vy) * dt;
@@ -351,7 +358,7 @@ namespace ToDoRun
         {
             o.state = ObState.Done;
             tasksDone++;
-            score += o.len;
+            score += JumpMath.Points(o.len);
             maxTask = Mathf.Max(maxTask, o.len);
             float gain = o.type == ObType.Hanging ? 0f : o.type == ObType.Challenge ? JumpMath.ChallengeGain : JumpMath.Gain(o.len, v, o.epic);
             v = Mathf.Min(vMax, v + gain);
@@ -381,6 +388,7 @@ namespace ToDoRun
             streak = 0;
             v = Mathf.Max(v0, v - B.failSpeedPenalty);
             invuln = B.invulnTime;
+            brake = B.brakeTime + B.brakeRecover;
             stumble = B.stumbleTime;
             pendingDrops++;
             OnFailHit?.Invoke(o);

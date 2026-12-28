@@ -83,7 +83,7 @@ namespace ToDoRun
             var B = Balance.B;
             if (raise && sim.level <= 4 && sim.CanRaise(Save.D.coins))
             {
-                game.BotRaise();
+                game.RaiseCeiling();
                 raisesUsed++;
             }
             if (!sim.grounded)

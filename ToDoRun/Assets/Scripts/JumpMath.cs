@@ -148,10 +148,16 @@ namespace ToDoRun
         }
 
         /// <summary>Скорость, выше которой даже одинарный прыжок бьёт в потолок.</summary>
-        public static float VFit(int level)
+        public static float VFit(int level) => VFit(level, 1f);
+
+        /// <summary>То же для второго тапа у самой вершины — выше прыжка не бывает.</summary>
+        public static float VFitApex(int level) => VFit(level, 1f + B.airJumpMul * B.airJumpMul);
+
+        /// <summary>topMul — во сколько раз вершина выше, чем у одинарного прыжка.</summary>
+        static float VFit(int level, float topMul)
         {
             if (level <= 0) return 0f;
-            float vy = Mathf.Sqrt(2f * GUp * Window(level));
+            float vy = Mathf.Sqrt(2f * GUp * Window(level) / topMul);
             return V0 + (vy - B.jumpVyMin) * (VMax - V0) / (B.jumpVyMax - B.jumpVyMin);
         }
 
@@ -161,6 +167,13 @@ namespace ToDoRun
             float r = (float)L / Cap(v, epic);
             float k = Mathf.Clamp01((r - B.gainR0) / (1f - B.gainR0));
             return B.gainMax * k * k * (epic ? 1f : B.gainSingleMul);
+        }
+
+        /// <summary>SP за задачу длины L: растут экспоненциально, поэтому выгодно бежать быстро.</summary>
+        public static int Points(int L)
+        {
+            var p = B.taskPoints;
+            return p == null || p.Length == 0 ? L : p[Mathf.Clamp(L, 1, p.Length) - 1];
         }
 
         public static float Mod(float a, float m)

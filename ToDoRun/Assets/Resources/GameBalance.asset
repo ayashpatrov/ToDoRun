@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: GameBalance
   m_EditorClassIdentifier: Assembly-CSharp:ToDoRun:GameBalance
   gravity: 30
-  speedMin: 6.75
-  speedMax: 10.95
+  speedMin: 5.5
+  speedMax: 12.5
   jumpVyMin: 11.5
   jumpVyMax: 15.5
   quickTapTime: 0.17
@@ -29,10 +29,12 @@ MonoBehaviour:
   epicWindowTime: 0.1
   maxLength: 12
   retractMaxLength: 8
-  gainMax: 0.15
+  startDopamine: 0.2
+  gainMax: 0.5
   gainR0: 0.4
   gainSingleMul: 0.6
-  failSpeedPenalty: 0.8
+  failSpeedPenalty: 2.17
+  taskPoints: 01000000020000000300000005000000080000000d0000001500000022000000370000005900000090000000e9000000i
   ceilingLevels: 8
   windowTop: 6.8
   windowStep: 0.55
@@ -41,6 +43,9 @@ MonoBehaviour:
   deathHitFreeze: 0.25
   invulnTime: 1
   stumbleTime: 0.3
+  brakeMul: 0.75
+  brakeTime: 0.3
+  brakeRecover: 0.2
   jumpBuffer: 0.1
   hangBottom: 1.25
   hangTop: 2.25
@@ -67,10 +72,12 @@ MonoBehaviour:
   peopleWalkFrom: 12
   peopleWidth: 0.7
   peopleHeight: 0.9
+  gapSlowMul: 1.3
+  gapFastMul: 0.7
   atCapChance: 0.35
   atCapGuarantee: 4
   spawnAheadScreens: 1.5
-  firstObstacleDistance: 10
+  firstObstacleDistance: 13
   unlockEpic: 20
   epicChance: 0.45
   lateAtCapChance: 0.8

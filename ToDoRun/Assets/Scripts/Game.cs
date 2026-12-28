@@ -10,7 +10,7 @@ namespace ToDoRun
     {
         public static Game I { get; private set; }
 
-        enum State { Menu, Playing, Paused, Dialog, Countdown, Dying, Epitaph }
+        enum State { Menu, Playing, Paused, Countdown, Dying, Epitaph }
 
         public RunSim Sim { get; private set; }
         public World World { get; private set; }
@@ -110,9 +110,9 @@ namespace ToDoRun
                 if (Save.D.closedHints < 3)
                 {
                     Save.D.closedHints++;
-                    UI.ClosedPop(Loc.F("t_closed", o.len), 1.4f);
+                    UI.ClosedPop(Loc.F("t_closed", JumpMath.Points(o.len)), 1.4f);
                 }
-                else UI.ClosedPop($"+{o.len} SP", 0.7f);
+                else UI.ClosedPop($"+{JumpMath.Points(o.len)} SP", 0.7f);
                 if (o.type == ObType.Hanging) TryLine("hanging_pass");
                 else if (o.type == ObType.Challenge)
                 {
@@ -320,28 +320,10 @@ namespace ToDoRun
             UI.SetCountdown("3");
         }
 
-        public void ConfirmRaise()
+        /// <summary>Купить подъём потолка прямо на бегу: без паузы и подтверждения.</summary>
+        public void RaiseCeiling()
         {
-            if (state != State.Dialog) return;
-            int price = Sim.RaisePrice;
-            if (Save.D.coins >= price && Sim.level < B.ceilingLevels)
-            {
-                Save.D.coins -= price;
-                Save.D.spentCeiling += price;
-                Sim.Raise();
-                Save.Write();
-            }
-            StartCountdown();
-        }
-
-        public void CancelRaise()
-        {
-            if (state != State.Dialog) return;
-            StartCountdown();
-        }
-
-        public void BotRaise()
-        {
+            if (state != State.Playing || !Sim.CanRaise(Save.D.coins)) return;
             int price = Sim.RaisePrice;
             Save.D.coins -= price;
             Save.D.spentCeiling += price;
@@ -478,6 +460,7 @@ namespace ToDoRun
                     if (back) { Pause(); return; }
                     if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W))
                         Sim.PressJump();
+                    if (Input.GetKeyDown(KeyCode.R)) RaiseCeiling();
                     if (Input.touchCount > 0)
                     {
                         for (int i = 0; i < Input.touchCount; i++)
@@ -490,9 +473,6 @@ namespace ToDoRun
                     break;
                 case State.Paused:
                     if (back) Resume();
-                    break;
-                case State.Dialog:
-                    if (back) CancelRaise();
                     break;
                 case State.Menu:
                     if (back)
@@ -510,13 +490,9 @@ namespace ToDoRun
 
         void Pointer(Vector2 pos, int id)
         {
+            // срабатывает на касание, а не на отпускание: потолок поднимают в последний момент
+            if (UI.OnRaiseButton(pos)) { RaiseCeiling(); return; }
             if (UI.PointerOverUI(id)) return;
-            if (Sim.CanRaise(Save.D.coins) && World.IsOnWall(pos))
-            {
-                state = State.Dialog;
-                UI.Show(UIScreen.Dialog);
-                return;
-            }
             Sim.PressJump();
         }
 
@@ -684,7 +660,7 @@ namespace ToDoRun
                 foreach (var o in Sim.obstacles)
                 {
                     if (o.state != ObState.Pending || o.type == ObType.Challenge) continue;
-                    cum += Mathf.Max(o.len, o.lenMax);
+                    cum += JumpMath.Points(Mathf.Max(o.len, o.lenMax));
                     if (cum > recordScore) { target = o.x + Mathf.Max(o.len, o.lenMax) + 0.7f; break; }
                 }
             }
@@ -748,10 +724,11 @@ namespace ToDoRun
                     break;
                 case "grow": B.unlockGrowing = 0; B.weightNormal = 0; NewGame(); Sim.v = Sim.vMax * 0.9f; break;
                 case "final": B.finishTime = 1.5f; NewGame(); break;
-                case "dialog":
-                    NewGame();
-                    state = State.Dialog;
-                    UI.Show(UIScreen.Dialog);
+                case "zones5": case "zones4": case "zones2": // метка на шкале дофамина на этом уровне потолка
+                    B.firstObstacleDistance = 300f; NewGame(); Sim.level = s[5] - '0'; Sim.v = Mathf.Lerp(Sim.v0, Sim.vMax, 0.9f);
+                    break;
+                case "raise": // кнопка подъёма потолка; монеты — через -wallet
+                    NewGame(); Sim.level = 4;
                     break;
             }
         }

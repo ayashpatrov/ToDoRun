@@ -12,8 +12,8 @@ namespace ToDoRun
         [Header("Физика (клетки, секунды)")]
         public float gravity = 30f;
         [Tooltip("Скорость бега: старт и максимум")]
-        public float speedMin = 6.75f;
-        public float speedMax = 10.95f;
+        public float speedMin = 5.5f;
+        public float speedMax = 12.5f;
         [Tooltip("Начальная вертикальная скорость прыжка на минимальной и максимальной скорости бега")]
         public float jumpVyMin = 11.5f;
         public float jumpVyMax = 15.5f;
@@ -38,11 +38,17 @@ namespace ToDoRun
         public int retractMaxLength = 8;
 
         [Header("Дофамин")]
-        public float gainMax = 0.15f;
+        [Tooltip("С какой доли дофамина начинается забег")]
+        public float startDopamine = 0.2f;
+        public float gainMax = 0.5f;
         public float gainR0 = 0.4f;
         [Tooltip("Доля дофамина за задачу, которая берётся одним тапом")]
         public float gainSingleMul = 0.6f;
-        public float failSpeedPenalty = 0.8f;
+        public float failSpeedPenalty = 2.17f;
+
+        [Header("Очки")]
+        [Tooltip("SP за задачу длины 1, 2, 3… — Фибоначчи, как в оценке задач")]
+        public int[] taskPoints = { 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233 };
 
         [Header("Потолок")]
         public int ceilingLevels = 8;
@@ -56,6 +62,10 @@ namespace ToDoRun
         [Header("Провал")]
         public float invulnTime = 1.0f;
         public float stumbleTime = 0.3f;
+        [Tooltip("Рывок торможения при провале: доля скорости, сколько держится и за сколько разгоняется обратно, с")]
+        public float brakeMul = 0.75f;
+        public float brakeTime = 0.3f;
+        public float brakeRecover = 0.2f;
 
         [Header("Ввод")]
         public float jumpBuffer = 0.10f;
@@ -105,10 +115,13 @@ namespace ToDoRun
         public float peopleHeight = 0.9f;
 
         [Header("Генератор")]
+        [Tooltip("Множитель промежутков между задачами на нуле и на 100% дофамина")]
+        public float gapSlowMul = 1.3f;
+        public float gapFastMul = 0.7f;
         public float atCapChance = 0.35f;
         public int atCapGuarantee = 4;
         public float spawnAheadScreens = 1.5f;
-        public float firstObstacleDistance = 10f;
+        public float firstObstacleDistance = 13f;
         [Tooltip("С какой задачи появляются эпики (нужен второй тап)")]
         public int unlockEpic = 20;
         public float epicChance = 0.45f;

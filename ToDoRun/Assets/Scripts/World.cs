@@ -401,18 +401,12 @@ namespace ToDoRun
                 fx.Burst(new Vector2(x + Random.value, ceilVisual), new Color(0.6f, 0.6f, 0.62f), 2, 1.5f, true);
         }
 
-        public bool IsOnWall(Vector2 screenPos)
-        {
-            Vector3 wp = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, 10f));
-            return wp.y > ceilVisual - 0.25f && wp.y < sim.InitCeilY + 0.5f;
-        }
-
         public Vector2 WallCenterWorld => new Vector2(CamX, (ceilVisual + sim.InitCeilY) * 0.5f);
 
         void UpdatePlayer(float dt)
         {
             Sprite s;
-            int rf = (int)(animT * Mathf.Max(6f, sim.v * 1.8f)) % 4;
+            int rf = (int)(animT * Mathf.Max(6f, sim.RunV * 1.8f)) % 4;
             if (sim.idle) s = skin.run[(int)(animT * 8f) % 4];
             else if (!sim.alive)
             {
