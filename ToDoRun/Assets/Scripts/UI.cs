@@ -553,7 +553,7 @@ namespace ToDoRun
             barOver.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(2, 0), new Vector2(0, 6));
             barMarker = UIKit.Img(bar.transform, "marker", "ui_white", Color.white);
             barMarker.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(2, 0), new Vector2(1, 14));
-            var cap = UIKit.Txt(s, "barcap", Loc.T("hud_dopamine"), UIKit.F8, TextAnchor.UpperCenter, UIKit.Dim, false, true);
+            var cap = UIKit.Txt(s, "barcap", Loc.T("hud_dopamine"), UIKit.F8, TextAnchor.UpperCenter, UIKit.Cream, false, true);
             cap.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -19), new Vector2(160, 8));
 
             // надпись на полу под надгробием прошлого рекорда
@@ -562,7 +562,7 @@ namespace ToDoRun
                 personLabels[i] = UIKit.Txt(s, "person" + i, "", UIKit.F16, TextAnchor.LowerCenter, UIKit.Cream, true);
                 personLabels[i].rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0), Vector2.zero, new Vector2(120, 16));
             }
-            recordLabel = UIKit.Txt(s, "record", "", UIKit.F16, TextAnchor.MiddleCenter, new Color(0.62f, 0.58f, 0.68f, 0.85f), false);
+            recordLabel = UIKit.Txt(s, "record", "", UIKit.F16, TextAnchor.MiddleCenter, new Color(0.62f, 0.58f, 0.68f, 0.85f), false, true);
             recordLabel.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(120, 16));
 
             priceBg = UIKit.Img(s, "priceBg", "ui_white", new Color(0, 0, 0, 0.55f));

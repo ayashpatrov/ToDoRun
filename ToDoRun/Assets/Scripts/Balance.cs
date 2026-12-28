@@ -174,6 +174,16 @@ namespace ToDoRun
         public float saturationLow = 0.08f;
         public float saturationHigh = 1.35f;
         public float vignetteMax = 0.85f;
+
+        [Header("Пляж на высоком дофамине")]
+        [Tooltip("С какой доли дофамина фон начинает превращаться в пляж и на какой он проявлен целиком")]
+        public float beachFrom = 0.8f;
+        public float beachFull = 0.97f;
+        [Tooltip("За сколько секунд пляж проявляется целиком и за сколько тает")]
+        public float beachRiseTime = 20f;
+        public float beachFallTime = 5f;
+        [Tooltip("Яркость неба на пляже: 1 — ясный день, 0 — чернота")]
+        public float beachBrightness = 0.45f;
     }
 
     public static class Balance

@@ -117,3 +117,8 @@ MonoBehaviour:
   saturationLow: 0.08
   saturationHigh: 1.35
   vignetteMax: 0.85
+  beachFrom: 0.8
+  beachFull: 0.97
+  beachRiseTime: 20
+  beachFallTime: 5
+  beachBrightness: 0.45

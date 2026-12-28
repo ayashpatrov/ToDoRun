@@ -809,6 +809,147 @@ def gen_epitaph_tomb(force=False):
     im.save('epitaph_tomb')
 
 
+# ---------------------------------------------------------------- пляж на высоком дофамине (спека, 10)
+
+def _mix(a, b, t):
+    a, b = C(a), C(b)
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3)) + (255,)
+
+
+def _palm(im, rnd, bx, by, height, lean, size):
+    """Пальма: изогнутый ствол, крона из дуг со свисающими листьями. (bx, by) — низ ствола."""
+    bark, bark_l, bark_d = C('#3F3238'), C('#544044'), C('#2F2630')
+    x = bx
+    for i in range(height + 1):
+        t = i / height
+        x = int(round(bx + lean * t * t))
+        y = by - i
+        wd = 4 if t < 0.12 else 3 if t < 0.6 else 2
+        for d in range(wd):
+            im.set(x + d, y, bark_l if d == 0 else bark)
+        if i % 5 == 0:
+            for d in range(wd):
+                im.set(x + d, y, bark_d)
+    cx, cy = x + 1, by - height
+    # дальние листья темнее, ближние светлее
+    fronds = [(-0.75, 1.0, 0), (0.75, 1.0, 0), (-0.3, 0.8, 0), (0.35, 0.8, 0),
+              (-1.0, 0.75, 1), (1.0, 0.75, 1), (-0.6, 0.45, 2), (0.6, 0.45, 2)]
+    tones = [('#1B4A42', '#163C38'), ('#23604C', '#1B4A42'), ('#2F7A56', '#23604C')]
+    for dx, up, tone in fronds:
+        c, c2 = C(tones[tone][0]), C(tones[tone][1])
+        n = size
+        for i in range(n):
+            t = i / (n - 1)
+            px = int(round(cx + dx * size * t))
+            py = int(round(cy - up * size * 0.62 * t + size * 0.95 * t * t))
+            im.set(px, py, c); im.set(px, py + 1, c)
+            leaf = int(round((1 - abs(t - 0.45) * 1.5) * size * 0.24))
+            for k in range(2, 2 + max(0, leaf)):
+                if i % 2 == 0 or k < 3:
+                    im.set(px + (1 if dx > 0 else -1) * (k // 3), py + k, c2)
+    for ox, oy in ((-2, 1), (1, 2)):
+        im.rect(cx + ox, cy + oy, cx + ox + 1, cy + oy + 1, bark_d)
+
+
+def gen_beach():
+    rnd = random.Random(42)     # свой генератор: остальная графика не меняется
+    bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+    # небо: сверху тёмное (там HUD), к горизонту светлеет; переходы — шахматкой
+    stops = [(0.0, '#1D2358'), (0.18, '#24397A'), (0.42, '#2F62A6'), (0.68, '#4A92C4'), (0.88, '#7CBFD2'), (1.0, '#F0C9A4')]
+    ramp = []
+    for i in range(20):
+        t = i / 19
+        for (t0, a), (t1, b) in zip(stops, stops[1:]):
+            if t0 <= t <= t1:
+                ramp.append(_mix(a, b, (t - t0) / (t1 - t0))); break
+    sky = Img(16, 160)
+    horizon = 160 - 50
+    for y in range(160):
+        if y >= horizon:    # под горизонтом сразу цвет воды: пока море проступает, небо сквозь него не просвечивает
+            sky.rect(0, y, 15, y, C('#1C3F6E'))
+            continue
+        f = min(1.0, y / horizon) * (len(ramp) - 1)
+        for x in range(16):
+            i = int(f) + (1 if (f - int(f)) * 16 > bayer[y % 4][x % 4] + 0.5 else 0)
+            sky.set(x, y, ramp[min(i, len(ramp) - 1)])
+    sky.save('tile_beach_sky')
+
+    # море: полосы от горизонта к берегу, у каждой свой параллакс (World.Beach)
+    # вода тёмная и почти без бликов: на её фоне идёт игра, задачи и персонаж должны быть ярче всего
+    bands = [(6, '#1F4778', '#1B3F6D', '#3A6A9C', 7, (2, 4)), (8, '#1A3D6B', '#173661', '#2D5A8A', 6, (3, 6)),
+             (10, '#16345E', '#132D54', '#254E7C', 5, (5, 9)), (22, '#132C52', '#102648', '#1F446F', 6, (7, 13))]
+    for n, (h, base, dark, light, cnt, ln) in enumerate(bands):
+        im = Img(128, h, C(base))
+        for c, k in ((dark, cnt * 2), (light, cnt)):
+            for _ in range(k):
+                x, y, l = rnd.randrange(128), rnd.randrange(h), rnd.randint(*ln)
+                for i in range(l):
+                    im.set((x + i) % 128, y, C(c))
+        im.save(f'tile_beach_sea{n}')
+
+    # дальний берег: узкий и приглушённый, чтобы кромка не совпадала с верхом блоков
+    shore = [0, 0, 1, 1, 2, 2, 2, 1, 1, 0, 0, 0, 1, 2, 2, 1]
+    sand = Img(128, 8)
+    for x in range(128):
+        e = shore[(x // 4) % 16]
+        for y in range(e, 8):
+            sand.set(x, y, C('#4A4048') if y < e + 2 else C('#75593F'))
+    for _ in range(46):
+        sand.set(rnd.randrange(128), rnd.randrange(5, 8), C(rnd.choice(['#664C36', '#86694B'])))
+    sand.save('tile_beach_sand')
+    foam = Img(128, 4)
+    for x in range(128):
+        e = shore[(x // 4) % 16]
+        foam.set(x, e, C('#6F93AE'))
+        if rnd.random() < 0.6:
+            foam.set(x, e + 1, C('#4A6C8C'))
+    foam.save('tile_beach_foam')
+
+    palms = Img(384, 104)
+    _palm(palms, rnd, 40, 103, 72, 16, 26)
+    _palm(palms, rnd, 58, 103, 50, -9, 21)
+    _palm(palms, rnd, 236, 103, 62, -18, 24)
+    palms.save('tile_beach_palms')
+
+    clouds = Img(256, 30)
+    for cx, cy, s in ((40, 18, 1.0), (128, 9, 0.6), (200, 20, 0.85)):
+        for ox, oy, r in ((-14, 3, 5), (-6, 0, 7), (4, -2, 8), (13, 2, 6)):
+            r = r * s
+            for y in range(30):
+                for x in range(256):
+                    if (x - cx - ox * s) ** 2 + ((y - cy - oy * s) * 1.5) ** 2 <= r * r and y <= cy + 4 * s:
+                        clouds.set(x, y, C('#BFD9E8', 150) if y > cy + 1 else C('#E6F2F4', 170))
+    clouds.save('tile_beach_clouds')
+
+    sun = Img(26, 26)
+    for y in range(26):
+        for x in range(26):
+            d = ((x - 12.5) ** 2 + (y - 12.5) ** 2) ** 0.5
+            if d <= 9.6:
+                sun.set(x, y, C('#FFE9A8') if d < 7.5 else C('#FFD27A'))
+            elif d <= 12.6 and (x + y) % 2 == 0:
+                sun.set(x, y, C('#FFD9A0', 110))
+    sun.save('beach_sun')
+    for f in range(2):      # солнечная дорожка, два кадра мерцания
+        gl = Img(30, 34)
+        for y in range(0, 34, 2):
+            hw = 3 + y * 0.32
+            for _ in range(2):
+                l = rnd.randint(2, 5)
+                x = int(15 + rnd.uniform(-hw, hw) - l / 2)
+                gl.rect(x, y, x + l - 1, y, C('#E8B878', 110))
+        gl.save(f'beach_glint{f}')
+
+    for f, rows in enumerate((['XX.....XX', '..XX.XX..', '....X....'], ['....X....', '..XX.XX..', 'XX.....XX'])):
+        g = Img(9, 3)
+        for y, r in enumerate(rows):
+            for x, ch in enumerate(r):
+                if ch == 'X':
+                    g.set(x, y, C('#EEF4F6'))
+        g.save(f'beach_gull{f}')
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(OUT_ICON, exist_ok=True)
@@ -816,6 +957,7 @@ if __name__ == '__main__':
     gen_people()
     gen_blocks()
     gen_env()
+    gen_beach()
     gen_ui()
     gen_record_tomb()
     gen_icon()

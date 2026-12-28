@@ -26,6 +26,9 @@ namespace ToDoRun
         readonly Dictionary<Person, SpriteRenderer> personViews = new Dictionary<Person, SpriteRenderer>();
         readonly Stack<SpriteRenderer> personPool = new Stack<SpriteRenderer>();
         Fx fx;
+        Beach beach;
+        readonly SpriteRenderer[] outline = new SpriteRenderer[4];   // тёмный контур персонажа на фоне светлого неба
+        static readonly Vector3[] OutlineDirs = { Vector3.left / PPU, Vector3.right / PPU, Vector3.up / PPU, Vector3.down / PPU };
         SkinDef skin;
 
         float ceilVisual, ceilFrom, ceilTo, ceilT = 1f;
@@ -68,6 +71,7 @@ namespace ToDoRun
 
             bg1 = MakeSR("bg1", "tile_bg1", OrdBg1, true, SpriteDrawMode.Tiled);
             bg2 = MakeSR("bg2", "tile_bg2", OrdBg2, true, SpriteDrawMode.Tiled);
+            beach = new Beach(MakeSR, OrdBg2 + 1);
             floorTop = MakeSR("floorTop", "tile_floor_top", OrdFloor, true, SpriteDrawMode.Tiled);
             floorFill = MakeSR("floorFill", "tile_floor_fill", OrdFloor, true, SpriteDrawMode.Tiled);
             wall = MakeSR("wall", "tile_wall", OrdWall, false, SpriteDrawMode.Tiled);
@@ -77,6 +81,7 @@ namespace ToDoRun
             vignette = MakeSR("vignette", "vignette", OrdVignette, false, SpriteDrawMode.Simple);
             vignette.transform.SetParent(cam.transform, false);
             player = MakeSR("player", "char_office_run0", OrdPlayer, true, SpriteDrawMode.Simple);
+            for (int i = 0; i < outline.Length; i++) outline[i] = MakeSR("outline", "char_office_run0", OrdPlayer - 1, true, SpriteDrawMode.Simple);
             bang = MakeSR("bang", "fx_bang", OrdPlayer + 1, false, SpriteDrawMode.Simple);
 
             coinFrames = new[] { Art.Sprite("coin_0"), Art.Sprite("coin_1"), Art.Sprite("coin_2"), Art.Sprite("coin_3") };
@@ -306,6 +311,8 @@ namespace ToDoRun
             floorFill.transform.position = new Vector3(fx0, -FloorDepth - 1f, 0);
             floorFill.size = new Vector2(Mathf.Ceil(w) + 3f, FloorDepth);
 
+            beach.Tick(dt, sim.Dopamine, CamX, left, w);
+
             UpdateCeiling(dt, left, w);
             UpdatePlayer(dt);
             UpdateObstacles(dt);
@@ -421,6 +428,14 @@ namespace ToDoRun
             player.transform.position = new Vector3(Mathf.Round(sim.px * PPU) / PPU, Mathf.Round(sim.py * PPU) / PPU, 0);
             bool blink = sim.alive && sim.invuln > 0 && ((int)(sim.invuln / 0.08f) % 2 == 0);
             player.color = new Color(1, 1, 1, blink ? 0.25f : 1f);
+            float edge = blink ? 0f : Mathf.Clamp01(beach.Shown * 2f);
+            for (int i = 0; i < outline.Length; i++)
+            {
+                outline[i].enabled = edge > 0f;
+                outline[i].sprite = s;
+                outline[i].transform.position = player.transform.position + OutlineDirs[i];
+                outline[i].color = new Color(0.03f, 0.04f, 0.10f, edge);
+            }
 
             bool showBang = sim.alive && sim.overheated && ((int)(animT * 8f) % 2 == 0);
             bang.enabled = showBang;
