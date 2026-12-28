@@ -85,7 +85,7 @@ namespace ToDoRun
         [Tooltip("Не чаще, чем раз в столько задач")]
         public int challengeMinTasks = 6;
         [Tooltip("Во сколько раз дофамина больше, чем за самую большую задачу на один тап")]
-        public float challengeGainMul = 2f;
+        public float challengeGainMul = 3.5f;
 
         [Header("Выдвижной блок")]
         public float retractUp = 0.8f;
@@ -150,8 +150,8 @@ namespace ToDoRun
         [Tooltip("Каждые N задач подряд без провала")]
         public int streakLength = 15;
         public int streakReward = 2;
-        [Tooltip("Премия даёт дофамина как задача такой длины на текущей скорости")]
-        public int streakGainLength = 6;
+        [Tooltip("Какую долю шкалы дофамина даёт премия за серию")]
+        public float streakDopamine = 0.25f;
 
         [Header("Финал")]
         [Tooltip("Секунда забега, на которой игра пройдена (0 — финала нет)")]

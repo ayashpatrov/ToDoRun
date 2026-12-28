@@ -17,7 +17,7 @@ namespace ToDoRun.EditorTools
     {
         // Версия игры. AndroidVersionCode увеличивать на 1 перед КАЖДОЙ загрузкой в Google Play.
         const string Version = "1.0.0";
-        const int AndroidVersionCode = 1;
+        const int AndroidVersionCode = 2;
 
         const string ScenePath = "Assets/Scenes/Main.unity";
         const string BalancePath = "Assets/Resources/GameBalance.asset";

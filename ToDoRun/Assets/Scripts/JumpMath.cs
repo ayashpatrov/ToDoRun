@@ -137,8 +137,8 @@ namespace ToDoRun
         /// <summary>Дофамин за «вызов».</summary>
         public static float ChallengeGain => B.gainMax * B.gainSingleMul * B.challengeGainMul;
 
-        /// <summary>Дофамин премии за серию: как за задачу длины streakGainLength на этой скорости.</summary>
-        public static float StreakGain(float v) => B.streakGainLength <= 0 ? 0f : Gain(B.streakGainLength, v, B.streakGainLength > CapSingle(v));
+        /// <summary>Дофамин премии за серию: доля всей шкалы, на любой скорости одинаково.</summary>
+        public static float StreakGain => B.streakDopamine * (VMax - V0);
 
         /// <summary>Окно уровня потолка: сверху вниз равными шагами.</summary>
         public static float Window(int level)

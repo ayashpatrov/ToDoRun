@@ -99,7 +99,7 @@ namespace ToDoRun
         float PlanStreak(Obstacle o, ref int st, float s)
         {
             if (o.type == ObType.Challenge || B.streakLength <= 0 || ++st % B.streakLength != 0) return s;
-            return Mathf.Min(vMax, s + JumpMath.StreakGain(s));
+            return Mathf.Min(vMax, s + JumpMath.StreakGain);
         }
 
         public void Clear()
@@ -366,7 +366,7 @@ namespace ToDoRun
             OnSuccess?.Invoke(o, gain);
             if (o.type != ObType.Challenge && B.streakLength > 0 && ++streak % B.streakLength == 0)
             {
-                v = Mathf.Min(vMax, v + JumpMath.StreakGain(v));
+                v = Mathf.Min(vMax, v + JumpMath.StreakGain);
                 peakV = Mathf.Max(peakV, v);
                 coinsRun += B.streakReward;
                 OnStreak?.Invoke(B.streakReward);
